@@ -1,0 +1,610 @@
+{
+ "north_basis": "North from the satellite fit (9 Dec 2026): the traced plan was matched to the built CC road grid on north-up Apple satellite imagery; true north = 87.3 deg clockwise from traced image-up (data/frame.js). The long avenue runs WNW-ESE, cross roads run NNE-SSW. Plots 1-6A count the RTPP-Proddatur road frontage. Computed - Vinod Reddy to verify.",
+ "plots": {
+  "119A": {
+   "facing": "check",
+   "corner": false,
+   "roads": 0
+  },
+  "119": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "118": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "117": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "116": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "115": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "114": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "113": {
+   "facing": "North & East",
+   "corner": true,
+   "roads": 2
+  },
+  "112": {
+   "facing": "South & East",
+   "corner": true,
+   "roads": 2
+  },
+  "98": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "111": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "99": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "100": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "110": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "101": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "102": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "103": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "97": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "104": {
+   "facing": "North & West",
+   "corner": true,
+   "roads": 2
+  },
+  "96": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "105": {
+   "facing": "South & West",
+   "corner": true,
+   "roads": 2
+  },
+  "95": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "106": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "94": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "107": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "93": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "108": {
+   "facing": "West & South",
+   "corner": true,
+   "roads": 2
+  },
+  "92": {
+   "facing": "North & East",
+   "corner": true,
+   "roads": 2
+  },
+  "91": {
+   "facing": "South & East",
+   "corner": true,
+   "roads": 2
+  },
+  "90": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "78": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "89": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "79": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "88": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "80": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "81": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "82": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "83": {
+   "facing": "North & West",
+   "corner": true,
+   "roads": 2
+  },
+  "77": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "76": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "84": {
+   "facing": "South & West",
+   "corner": true,
+   "roads": 2
+  },
+  "75": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "85": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "74": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "86": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "73": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "87": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "72": {
+   "facing": "North & East",
+   "corner": true,
+   "roads": 2
+  },
+  "71": {
+   "facing": "South & East",
+   "corner": true,
+   "roads": 2
+  },
+  "70": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "69": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "59": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "68": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "60": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "61": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "62": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "63": {
+   "facing": "North & West",
+   "corner": true,
+   "roads": 2
+  },
+  "58": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "64": {
+   "facing": "South-West & West",
+   "corner": true,
+   "roads": 2
+  },
+  "57": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "65": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "56": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "66": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "55": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "67": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "54": {
+   "facing": "North-East & East",
+   "corner": true,
+   "roads": 2
+  },
+  "53": {
+   "facing": "South & East",
+   "corner": true,
+   "roads": 2
+  },
+  "52": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "51": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "50": {
+   "facing": "East & South-East",
+   "corner": true,
+   "roads": 2
+  },
+  "41": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "42": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "43": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "44": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "45": {
+   "facing": "North & West",
+   "corner": true,
+   "roads": 2
+  },
+  "46": {
+   "facing": "South & West",
+   "corner": true,
+   "roads": 2
+  },
+  "40": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "47": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "39": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "48": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "38": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "49": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "37": {
+   "facing": "North-East & East",
+   "corner": true,
+   "roads": 2
+  },
+  "36": {
+   "facing": "South & East",
+   "corner": true,
+   "roads": 2
+  },
+  "35": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "34": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "33": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "25": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "26": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "27": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "28": {
+   "facing": "North & West",
+   "corner": true,
+   "roads": 2
+  },
+  "29": {
+   "facing": "South & West",
+   "corner": true,
+   "roads": 2
+  },
+  "30": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "23": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "31": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "22": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "32": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "21": {
+   "facing": "North & East",
+   "corner": true,
+   "roads": 2
+  },
+  "20": {
+   "facing": "South & East",
+   "corner": true,
+   "roads": 2
+  },
+  "19": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "18": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "17": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "6A": {
+   "facing": "West & East",
+   "corner": true,
+   "roads": 2
+  },
+  "6": {
+   "facing": "West & East",
+   "corner": true,
+   "roads": 2
+  },
+  "7": {
+   "facing": "North & West",
+   "corner": true,
+   "roads": 2
+  },
+  "13": {
+   "facing": "South & West",
+   "corner": true,
+   "roads": 2
+  },
+  "14": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "15": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "16": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "5": {
+   "facing": "North & North-East & South-East",
+   "corner": true,
+   "roads": 3
+  },
+  "12": {
+   "facing": "South & East",
+   "corner": true,
+   "roads": 2
+  },
+  "11": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "10": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "9": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "4": {
+   "facing": "South-East & West & South",
+   "corner": true,
+   "roads": 3
+  },
+  "3": {
+   "facing": "South-East & West",
+   "corner": true,
+   "roads": 2
+  },
+  "2": {
+   "facing": "South-East & West",
+   "corner": true,
+   "roads": 2
+  },
+  "8": {
+   "facing": "West",
+   "corner": false,
+   "roads": 1
+  },
+  "1": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "24": {
+   "facing": "East",
+   "corner": false,
+   "roads": 1
+  },
+  "109": {
+   "facing": "South-East",
+   "corner": false,
+   "roads": 1
+  }
+ }
+}

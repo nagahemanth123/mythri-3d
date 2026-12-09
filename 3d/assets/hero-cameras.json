@@ -1,0 +1,90 @@
+{
+ "establishing": {
+  "file": "hero-establishing.jpg",
+  "width": 2400,
+  "height": 1600,
+  "position": [
+   176.319,
+   22.0,
+   39.917
+  ],
+  "target": [
+   43.014,
+   -8.0,
+   6.421
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "fov": 46.0,
+  "fovAxis": "vertical",
+  "aspect": 1.5,
+  "near": 0.5,
+  "far": 8000.0,
+  "sun": {
+   "azimuthDeg": 118.0,
+   "elevationDeg": 13.0
+  }
+ },
+ "avenue": {
+  "file": "hero-avenue.jpg",
+  "width": 2400,
+  "height": 1600,
+  "position": [
+   144.485,
+   1.65,
+   46.228
+  ],
+  "target": [
+   -8.187,
+   14.0,
+   -13.666
+  ],
+  "up": [
+   0,
+   1,
+   0
+  ],
+  "fov": 37.8493,
+  "fovAxis": "vertical",
+  "aspect": 1.5,
+  "near": 0.5,
+  "far": 8000.0,
+  "sun": {
+   "azimuthDeg": 118.0,
+   "elevationDeg": 13.0
+  }
+ },
+ "top": {
+  "file": "hero-top.jpg",
+  "width": 2400,
+  "height": 1600,
+  "position": [
+   9.124,
+   3200.0,
+   -16.126
+  ],
+  "target": [
+   9.124,
+   0.0,
+   -16.126
+  ],
+  "up": [
+   0,
+   0,
+   -1
+  ],
+  "fov": 4.1656,
+  "fovAxis": "vertical",
+  "aspect": 1.5,
+  "near": 0.5,
+  "far": 8000.0,
+  "sun": {
+   "azimuthDeg": 118.0,
+   "elevationDeg": 32.0
+  }
+ },
+ "_note": "World frame of data/frame.js (metres, +X east, +Y up, -Z north). three.js: camera = new PerspectiveCamera(fov, aspect, near, far); camera.position.set(...position); camera.up.set(...up); camera.lookAt(...target). fov is vertical degrees. Frame: M_PER_PX=0.217 NORTH_IMG_DEG=87.3"
+}
