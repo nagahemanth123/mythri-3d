@@ -1292,7 +1292,9 @@ function counts() {
 function facingText(p) {
   if (p.facing === 'check') return 'Facing shared on enquiry';
   const parts = [...new Set(String(p.facing).split(/\s*&\s*|\s*,\s*/).map(x => x.trim()).filter(Boolean))];
-  return p.corner ? 'Corner · ' + parts.join(', ') : parts.length > 1 ? parts.join(', ') : parts[0];
+  const OPP = { North: 'South', South: 'North', East: 'West', West: 'East' };
+  const opposite = parts.length === 2 && OPP[parts[0]] === parts[1];
+  return opposite ? 'Two roads · ' + parts.join(', ') : p.corner ? 'Corner · ' + parts.join(', ') : parts.length > 1 ? parts.join(', ') : parts[0];
 }
 function renderList() {
   const act = filtActive();
