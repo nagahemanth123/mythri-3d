@@ -733,11 +733,11 @@ diffuseColor.rgb *= mix(mix(fc, uTrunk, step(0.5, vPart)), uFadeCol, envFade());
     const e0 = main.pts[0], e1 = main.pts[main.pts.length - 1];
     let dirP = 1; if (town) dirP = hyp(e1.x - town.x, e1.z - town.z) < hyp(e0.x - town.x, e0.z - town.z) ? 1 : -1;
     const lp = at(sGate + dirP * 340);
-    if (town) res.landmarks.push({ name: 'To Proddatur', kind: 'direction', x: lp.x, z: lp.z, y: 1, distanceM: Math.round(hyp(town.x - gate.x, town.z - gate.z) / 100) * 100 });
+    if (town) res.landmarks.push({ name: 'To Proddatur', kind: 'direction', x: lp.x, z: lp.z, y: 1 });
     const jn = pois.find(p => p.type === 'junction');
     if (jn) {
       const jq = lineClosest(jn.x, jn.z, main.pts), sj = mainCum[jq.i] + (mainCum[jq.i + 1] - mainCum[jq.i]) * jq.t;
-      res.landmarks.push({ name: 'Junction · to Kalamalla / RTPP', kind: 'junction', x: jn.x, z: jn.z, y: 1, distanceM: Math.round(Math.abs(sGate - sj) + nOut.x * 0 + 10) });
+      res.landmarks.push({ name: 'To RTPP', kind: 'junction', x: jn.x, z: jn.z, y: 1 });   // direction only: no invented distances
     }
     res.approach = [[900, 150], [480, 70], [200, 24]].map(([d, y]) => { const p = at(sGate + dirP * d); return { x: p.x, y, z: p.z }; });
   }

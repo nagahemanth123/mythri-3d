@@ -44,14 +44,14 @@
 </header>
 
 <nav id="views" aria-label="Camera views">
-  <div class="rail">
+  <div class="railwrap" id="railwrap"><div class="rail">
     <button type="button" data-view="overview" aria-pressed="true">Overview</button>
     <button type="button" data-view="plan">Plan</button>
     <button type="button" data-view="arch">Arch</button>
     <button type="button" data-view="avenue">Avenue</button>
     <button type="button" data-view="plot">Your plot</button>
     <button type="button" data-view="tour">Arrival tour</button>
-  </div>
+  </div><span class="railcue" aria-hidden="true">›</span></div>
   <button type="button" id="sceneBtn" class="scene-btn" aria-expanded="false" aria-controls="scene">Scene</button>
 </nav>
 

@@ -619,7 +619,7 @@ function buildPlots() {
   MAT.ribbon = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
   OBJ.ribbon = new THREE.Mesh(new THREE.BufferGeometry(), MAT.ribbon); OBJ.ribbon.visible = false; scene.add(OBJ.ribbon);
   // per-plot current/target colours
-  for (const p of plots) { p.cWash = new THREE.Color(); p.cInk = new THREE.Color(); p.cText = new THREE.Color(); p.cGlb = new THREE.Color(); p.desat = 0; p.hatch = 0; }
+  for (const p of plots) { p.cWash = new THREE.Color(); p.cInk = new THREE.Color(); p.cText = new THREE.Color(); p.cGlb = new THREE.Color(); p.fill = 0; p.desat = 0; p.hatch = 0; }
   buildInlays(); buildLabels(true);
 }
 
@@ -649,7 +649,8 @@ function viewUp2() {
   camera.getWorldDirection(f); let x = f.x + u.x, y = f.z + u.z; const l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l };
 }
 function buildLabels(force) {
-  const F2 = viewUp2(); const pick = plots.map(p => labelFrame(p, F2)); const sig = pick.join('') + '|' + plots.map(p => p.lift.toFixed(2)).join(',');
+  const F2 = viewUp2(); const pick = plots.map(p => labelFrame(p, F2)); const sig = pick.join('') + '|' + plots.map(p => p.lift.toFixed(2)).join(',') + '|' + S.sel;
+  const sel = S.sel ? byNo[S.sel] : null, adj = sel ? adjacent(sel) : null;
   if (!force && sig === labelSig) return; labelSig = sig;
   const gp = new GB(), gg = new GB();
   plots.forEach((p, k) => {
@@ -657,10 +658,11 @@ function buildLabels(force) {
     const U = c, R = { x: -U.y, y: U.x };
     const along = pick[k] < 2; const extR = along ? p.extAlong : p.extDepth, extU = along ? p.extDepth : p.extAlong;
     const chars = [...p.no]; const adv = chars.reduce((s, ch) => s + (ATLAS.adv[ch] || .6), 0);
-    const q = Math.min(5.4, extU * .34 / .55, extR * .66 / adv); p.labelQ = q;
+    let q = Math.min(5.4, extU * .34 / .55, extR * .66 / adv); if (p === sel) q = Math.min(q * 1.3, extU * .46 / .55, extR * .86 / adv); p.labelQ = q;
     const W = q * adv, y0 = Y_PLOT + .01 + p.lift, ctr = p.c;
     const at = (lx, ly, y) => [ctr.x + R.x * lx + U.x * ly, y, ctr.y + R.y * lx + U.y * ly];
-    const pw = W / 2 + q * .2, ph = q * .44; p.pl0 = gp.count;
+    const pw = W / 2 + q * .2, ph = q * .44; p.pl0 = gp.count; p.gl0 = p.gl1 = 0;
+    if (adj && adj.has(p)) { p.pl1 = p.pl0; p.gl0 = p.gl1 = gg.count; return; }   // the selected plot's plate wins: neighbours' plates step aside
     gp.quad({ p: at(-pw, -ph, y0), uv: [0, 0] }, { p: at(pw, -ph, y0), uv: [1, 0] }, { p: at(pw, ph, y0), uv: [1, 1] }, { p: at(-pw, ph, y0), uv: [0, 1] }, UP);
     p.pl1 = gp.count; p.gl0 = gg.count;
     let pen = -W / 2;
@@ -680,7 +682,7 @@ function buildLabels(force) {
 
 /* colours: targets from status, filter and palette; 200 ms fade */
 const tmpC = new THREE.Color(), tmpD = new THREE.Color();
-const GLB_TINT = { available: '#CFE3BE', hold: '#F4CF86', sold: '#B4ADA6' };
+const GLB_FILL = { available: ['#86B36A', .5], hold: ['#E2A93C', .52], sold: ['#A07E79', .3] };   // colour + mix over the baked soil
 function targets(p) {
   const P = pal.plot, d = p.dim;
   const wash = new THREE.Color(P[p.status + 'Wash']).lerp(tmpC.set(P.dim), d * .75);
@@ -688,18 +690,18 @@ function targets(p) {
   const text = new THREE.Color(P.text).lerp(tmpC.set(P.dim), d * .55);
   if (p.status === 'sold') text.lerp(tmpC.set(P.soldWash), .25 + d * .2);
   // baked-model pads: white-base atlas, so the colour TINTS it. Subtle green / amber / muted grey (+ desaturate + hatch for sold)
-  const glb = new THREE.Color(GLB_TINT[p.status]).lerp(tmpC.set('#D8D5CF'), d * .7);
-  return { wash, ink, text, glb, desat: (p.status === 'sold' ? .75 : 0) + d * .5, hatch: p.status === 'sold' ? 1 - d * .55 : 0 };
+  const glb = new THREE.Color(GLB_FILL[p.status][0]).lerp(tmpC.set('#B9B4AC'), d * .8);
+  return { wash, ink, text, glb, fill: GLB_FILL[p.status][1] * (1 - d * .5), desat: (p.status === 'sold' ? .6 : 0) + d * .5, hatch: p.status === 'sold' ? 1 - d * .55 : 0 };
 }
 let fade = null;
 function recolour(instant) {
-  const from = plots.map(p => ({ wash: p.cWash.clone(), ink: p.cInk.clone(), text: p.cText.clone(), glb: p.cGlb.clone(), desat: p.desat, hatch: p.hatch })), to = plots.map(targets);
-  if (instant || reduced) { plots.forEach((p, i) => { p.cWash.copy(to[i].wash); p.cInk.copy(to[i].ink); p.cText.copy(to[i].text); p.cGlb.copy(to[i].glb); p.desat = to[i].desat; p.hatch = to[i].hatch; }); writeColors(); req(); return; }
+  const from = plots.map(p => ({ wash: p.cWash.clone(), ink: p.cInk.clone(), text: p.cText.clone(), glb: p.cGlb.clone(), fill: p.fill, desat: p.desat, hatch: p.hatch })), to = plots.map(targets);
+  if (instant || reduced) { plots.forEach((p, i) => { p.cWash.copy(to[i].wash); p.cInk.copy(to[i].ink); p.cText.copy(to[i].text); p.cGlb.copy(to[i].glb); p.fill = to[i].fill; p.desat = to[i].desat; p.hatch = to[i].hatch; }); writeColors(); req(); return; }
   fade = { t0: performance.now(), from, to };
 }
 function stepFade(now) {
   const k = clamp((now - fade.t0) / 200, 0, 1), e = ease(k);
-  plots.forEach((p, i) => { const a = fade.from[i], b = fade.to[i]; p.cWash.copy(a.wash).lerp(b.wash, e); p.cInk.copy(a.ink).lerp(b.ink, e); p.cText.copy(a.text).lerp(b.text, e); p.cGlb.copy(a.glb).lerp(b.glb, e); p.desat = a.desat + (b.desat - a.desat) * e; p.hatch = a.hatch + (b.hatch - a.hatch) * e; });
+  plots.forEach((p, i) => { const a = fade.from[i], b = fade.to[i]; p.cWash.copy(a.wash).lerp(b.wash, e); p.cInk.copy(a.ink).lerp(b.ink, e); p.cText.copy(a.text).lerp(b.text, e); p.cGlb.copy(a.glb).lerp(b.glb, e); p.fill = a.fill + (b.fill - a.fill) * e; p.desat = a.desat + (b.desat - a.desat) * e; p.hatch = a.hatch + (b.hatch - a.hatch) * e; });
   writeColors(); if (k >= 1) fade = null;
 }
 function writeColors() {
@@ -715,13 +717,13 @@ function writeColors() {
   if (pg.attributes.color) {
     const a = pg.attributes.color.array, b = gg.attributes.color.array, plate = new THREE.Color(pal.plot.plate);
     for (const p of plots) {
-      tmpD.copy(plate).lerp(S.glb ? p.cGlb : p.cWash, .35 + p.dim * .4);
+      tmpD.copy(plate).lerp(S.glb ? p.cGlb : p.cWash, (S.glb ? .18 : .35) + p.dim * .4);
       for (let v = p.pl0; v < p.pl1; v++) { a[v * 3] = tmpD.r; a[v * 3 + 1] = tmpD.g; a[v * 3 + 2] = tmpD.b; }
       for (let v = p.gl0; v < p.gl1; v++) { b[v * 3] = p.cText.r; b[v * 3 + 1] = p.cText.g; b[v * 3 + 2] = p.cText.b; }
     }
     pg.attributes.color.needsUpdate = gg.attributes.color.needsUpdate = true;
   }
-  for (const p of plots) if (p.glb) { p.glb.material.color.copy(p.cGlb); p.glb.material.userData.u.uDesat.value = p.desat; p.glb.material.userData.u.uHatchAmt.value = p.hatch; p.glb.position.y = p.glbY + p.lift; }
+  for (const p of plots) if (p.glb) { p.glb.material.color.set(0xffffff); p.glb.material.userData.u.uFill.value.copy(p.cGlb); p.glb.material.userData.u.uFillAmt.value = p.fill; p.glb.material.userData.u.uDesat.value = p.desat; p.glb.material.userData.u.uHatchAmt.value = p.hatch; p.glb.position.y = p.glbY + p.lift; }
   for (const p of plots) OBJ.pegs.setColorAt(p.i, p.cInk); if (OBJ.pegs.instanceColor) OBJ.pegs.instanceColor.needsUpdate = true;
   req();
 }
@@ -880,6 +882,7 @@ async function loadEnvironment() {
 function addEnvViews() {
   const rail = $('.rail');
   if (!rail.querySelector('[data-view=area]')) rail.querySelector('[data-view=tour]').insertAdjacentHTML('beforebegin', '<button type="button" data-view="area">Neighbourhood</button>');
+  railCue();
 }
 /* ================= baked site model (GLB) =================
    Loaded by path (window.MYTHRI_SITE_GLB); shown in the Realistic Daylight scene only.
@@ -892,14 +895,15 @@ async function fetchGLB(url) {
   catch (e) { console.warn('Site GLB not loaded, keeping the procedural site', e); return null; }
 }
 function glbPlotMat(src) {
-  const m = src.clone(); m.userData.u = { uHatchAmt: { value: 0 }, uDesat: { value: 0 } };
+  const m = src.clone(); m.userData.u = { uHatchAmt: { value: 0 }, uDesat: { value: 0 }, uFill: { value: new THREE.Color() }, uFillAmt: { value: 0 } };
   m.onBeforeCompile = sh => {
-    sh.uniforms.uHatch = GLBU.uHatch; sh.uniforms.uHatchAmt = m.userData.u.uHatchAmt; sh.uniforms.uDesat = m.userData.u.uDesat;
+    sh.uniforms.uHatch = GLBU.uHatch; sh.uniforms.uHatchAmt = m.userData.u.uHatchAmt; sh.uniforms.uDesat = m.userData.u.uDesat; sh.uniforms.uFill = m.userData.u.uFill; sh.uniforms.uFillAmt = m.userData.u.uFillAmt;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying float vLY;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vLY = position.y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHatch; uniform float uHatchAmt; uniform float uDesat; varying vec3 vWP; varying float vLY;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHatch; uniform float uHatchAmt; uniform float uDesat; uniform vec3 uFill; uniform float uFillAmt; varying vec3 vWP; varying float vLY;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         if (uDesat > 0.001) { float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum), uDesat); }
+        if (vLY > -0.01) diffuseColor.rgb = mix(diffuseColor.rgb, uFill, uFillAmt);
         if (uHatchAmt > 0.001 && vLY > -0.01) { float k = (vWP.x - vWP.z) / 1.2; float f = fract(k); float dd = min(f, 1.0 - f); float w = fwidth(k) * 1.2;
           float line = 1.0 - smoothstep(0.09, 0.09 + w, dd); diffuseColor.rgb = mix(diffuseColor.rgb, uHatch, line * uHatchAmt * 0.85); }`);
   };
@@ -940,6 +944,7 @@ function applySiteMode() {
     for (const lens of [SITEGLB.mats.lamp_lens, SITEGLB.mats.uplight_lens]) if (lens && lens.emissive) { lens.emissive.set(pal.mode === 'evening' ? pal.lamp.pool : '#000000'); lens.emissiveIntensity = pal.mode === 'evening' ? 1.6 : 0; }
   }
   S.glb = g; OBJ.static.visible = !g; OBJ.plots.visible = !g; OBJ.edges.visible = !g;
+  if (typeof treeKey !== 'undefined' && controls) { treeKey = ''; treesFor(tour ? 'tour' : currentView); }
   renderer.shadowMap.needsUpdate = true; req();
 }
 
@@ -1004,14 +1009,15 @@ function viewPose(name) {
     return { pos: new THREE.Vector3(A.x + aW.x * 20 + perp.x * 1.2, 5, A.y + aW.y * 20 + perp.y * 1.2), tgt: new THREE.Vector3(A.x + aW.x * 140, 2.2, A.y + aW.y * 140), polar: 89 };
   }
   if (name === 'area') {
-    const tgt = new THREE.Vector3(C.x, 0, C.y), dir = new THREE.Vector3(-aW.x * .45 + toS.x * .5, .75, -aW.y * .45 + toS.y * .5).normalize();
-    return { pos: tgt.clone().addScaledVector(dir, camera.aspect < 1 ? 3400 : 2300), tgt, polar: 78 };
+    const tgt = new THREE.Vector3(C.x, 0, C.y), h = new THREE.Vector3(-aW.x * .45 + toS.x * .5, 0, -aW.y * .45 + toS.y * .5).normalize(), el = 54 * Math.PI / 180;
+    const dir = new THREE.Vector3(h.x * Math.cos(el), Math.sin(el), h.z * Math.cos(el));
+    return { pos: tgt.clone().addScaledVector(dir, camera.aspect < 1 ? 1050 : 820), tgt, polar: 78 };   // independent of any selected plot
   }
   if (name === 'plot') return plotPose(byNo[S.sel]);
 }
 function plotPose(p) {
   const n = p.n, tgt = new THREE.Vector3(p.c.x, 0, p.c.y);
-  const ph = !isDesk(), shift = ph && S.sel ? 12 : 0, out = ph ? 62 : 46, up = ph ? 52 : 38;
+  const ph = !isDesk(), shift = ph && S.sel ? 12 : 0, out = ph ? 54 : 56, up = ph ? 84 : 86;   // ~57 deg pitch: the plate reads, trees don't hide it
   const pos = new THREE.Vector3(p.c.x + n.x * out, up, p.c.y + n.y * out);
   tgt.x += n.x * shift; tgt.z += n.y * shift; pos.x += n.x * shift; pos.z += n.y * shift;
   return { pos, tgt, polar: 78 };
@@ -1039,7 +1045,59 @@ function setView(name, instant) {
   endTour(); currentView = name;
   $$('.rail button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
   $('#northUp').hidden = name !== 'plan';
+  const pn = $('#panel'); if (!isDesk() && name === 'area') { pn.classList.add('peek'); openSheet(false); pn.classList.remove('has-card'); $('#card').hidden = true; } else if (pn.classList.contains('peek')) { pn.classList.remove('peek'); renderCard(); }
+  treesFor(name);
   flyTo(viewPose(name), instant ? 0 : 900);
+}
+
+/* ================= neighbours + tree modes ================= */
+const adjCache = new Map();
+function adjacent(p) {
+  if (adjCache.has(p)) return adjCache.get(p);
+  const out = new Set();
+  for (const q of plots) { if (q === p || Math.hypot(q.c.x - p.c.x, q.c.y - p.c.y) > 60) continue; if (q.poly.some(a => p.poly.some(b => Math.hypot(a.x - b.x, a.y - b.y) < 1.5))) out.add(q); }
+  adjCache.set(p, out); return out;
+}
+// overview / plan / neighbourhood: trees drop to 45% so fills and numbers read; arch, avenue, plot, tour: full trees.
+// trees within 8 m of the selected plot step out of the way.
+let treeScale = 1, treeAnim = null, treeKey = '';
+function treeMeshes() {
+  const L = [];
+  if (S.glb && SITEGLB) SITEGLB.root.traverse(o => { if (o.isInstancedMesh && /trees_/.test(o.name + ' ' + (o.parent?.name || ''))) L.push(o); });
+  else if (OBJ.canopy) OBJ.canopy.parent.children.forEach(o => { if (o.isInstancedMesh && (o === OBJ.canopy || o.material === MAT.trunk)) L.push(o); });
+  return L;
+}
+function treesFor(view) {
+  const small = view == null ? treeScale < 1 : ['overview', 'plan', 'area'].includes(view);
+  const to = small ? .45 : 1; const key = to + '|' + S.sel + '|' + S.glb;
+  if (key === treeKey && !treeAnim) return; treeKey = key;
+  if (reduced) { treeScale = to; applyTrees(); return; }
+  treeAnim = { t0: performance.now(), from: treeScale, to };
+}
+function stepTrees(now) {
+  const k = clamp((now - treeAnim.t0) / 600, 0, 1); treeScale = treeAnim.from + (treeAnim.to - treeAnim.from) * ease(k); applyTrees(k < 1);
+  if (k >= 1) treeAnim = null;
+}
+const tM = new THREE.Matrix4(), tS = new THREE.Matrix4();
+function applyTrees(moving) {
+  const sel = S.sel ? byNo[S.sel] : null;
+  for (const im of treeMeshes()) {
+    if (!im.userData.m0) im.userData.m0 = im.instanceMatrix.array.slice();
+    const m0 = im.userData.m0, arr = im.instanceMatrix.array;
+    for (let i = 0; i < im.count; i++) {
+      tM.fromArray(m0, i * 16);
+      const x = m0[i * 16 + 12], z = m0[i * 16 + 14], wp = new THREE.Vector3(x, 0, z).applyMatrix4(im.matrixWorld);
+      let s = treeScale;
+      if (sel) { const pt = { x: wp.x, y: wp.z }; let d = inPoly(pt, sel.poly) ? 0 : Infinity; if (d) for (let j = 0; j < sel.poly.length; j++) d = Math.min(d, segDist(pt, sel.poly[j], sel.poly[(j + 1) % sel.poly.length])); if (d < 8) s = 0; }
+      if (im.material === MAT.trunk || /trunk/.test(im.name)) { /* trunks scale with their canopy */ }
+      // scale about the tree's base: canopy instances in the procedural set sit above the base, so scale about y = 0
+      tS.makeScale(s, s, s); const y = tM.elements[13]; tM.elements[13] = 0; tM.premultiply(tS); tM.elements[13] = y * s; tM.elements[12] = x; tM.elements[14] = z;
+      tM.toArray(arr, i * 16);
+    }
+    im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere && (im.boundingSphere = null);
+  }
+  if (!moving) renderer.shadowMap.needsUpdate = true;
+  req();
 }
 
 /* ================= arrival tour =================
@@ -1075,7 +1133,7 @@ function startTour() {
       [uFromEnd(3) - .01, 'Inside', '30 ft CC roads · avenue plantation'], [uFromEnd(2), ...capBuilt], [uFromEnd(.6), ...capPlot]] });
   }
   tour = { segs, p, end, t0: performance.now(), si: -1, cap: '', f0: camera.fov };
-  controls.enabled = false; controls.maxPolarAngle = 89 * Math.PI / 180;
+  controls.enabled = false; controls.maxPolarAngle = 89 * Math.PI / 180; treesFor('tour');
   $$('.rail button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === 'tour')));
 }
 function tourCap(key, c) {
@@ -1170,7 +1228,8 @@ function select(no, { fly = 'ifhidden', dur = 950 } = {}) {
   const p = byNo[no]; if (!p) return;
   const prev = S.sel ? byNo[S.sel] : null; S.sel = no;
   liftAnim = { t0: performance.now(), from: plots.map(q => q.lift), to: plots.map(q => q === p ? LIFT : 0) };
-  ribbon(p); renderCard(); updateEnquire(); renderList(); setParam('plot', no);
+  $('#panel').classList.remove('peek'); ribbon(p); renderCard(); updateEnquire(); renderList(); setParam('plot', no);
+  if (fly === true) treesFor('plot'); else treesFor(null);
   requestAnimationFrame(() => {
     if (fly === true) { currentView = 'plot'; $$('.rail button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === 'plot'))); flyTo(plotPose(p), dur); }
     else if (fly === 'ifhidden' && !onScreen(p)) flyTo(plotPose(p), 850);
@@ -1179,7 +1238,7 @@ function select(no, { fly = 'ifhidden', dur = 950 } = {}) {
 }
 function deselect() {
   if (!S.sel) return; S.sel = null; liftAnim = { t0: performance.now(), from: plots.map(q => q.lift), to: plots.map(() => 0) };
-  OBJ.ribbon.visible = false; renderCard(); updateEnquire(); renderList(); setParam('plot', null); req();
+  OBJ.ribbon.visible = false; renderCard(); updateEnquire(); renderList(); setParam('plot', null); treesFor(null); req();
 }
 function onScreen(p) {
   const v = new THREE.Vector3(p.c.x, Y_PLOT, p.c.y).project(camera); let yMin = -.85;
@@ -1230,11 +1289,15 @@ function counts() {
   const c = { available: 0, hold: 0, sold: 0 }; plots.forEach(p => c[p.status]++);
   $('#nA').textContent = c.available; $('#nH').textContent = c.hold; $('#nS').textContent = c.sold;
 }
-const facingText = p => p.facing === 'check' ? 'Facing shared on enquiry' : p.facing;
+function facingText(p) {
+  if (p.facing === 'check') return 'Facing shared on enquiry';
+  const parts = [...new Set(String(p.facing).split(/\s*&\s*|\s*,\s*/).map(x => x.trim()).filter(Boolean))];
+  return p.corner ? 'Corner · ' + parts.join(', ') : parts.length > 1 ? parts.join(', ') : parts[0];
+}
 function renderList() {
   const act = filtActive();
   const list = [...plots].sort((a, b) => act ? ((a.dim - b.dim) || natKey(a.no) - natKey(b.no)) : natKey(a.no) - natKey(b.no));
-  $('#list').innerHTML = list.map(p => `<li class="${p.dim ? 'dim' : ''}${p.no === S.sel ? ' on' : ''}"><button type="button" data-no="${p.no}" aria-label="Plot ${p.no}, ${cents(p.cents)} cents, ${STATUS_LABEL[p.status]}"><span class="no">${p.no}</span><span class="meta">${cents(p.cents)} cents${FACING_ON ? ' · ' + (p.facing === 'check' ? 'facing on enquiry' : p.facing) : ''}</span><span class="st"><i class="sw ${p.status}"></i>${STATUS_LABEL[p.status]}</span></button></li>`).join('');
+  $('#list').innerHTML = list.map(p => `<li class="${p.dim ? 'dim' : ''}${p.no === S.sel ? ' on' : ''}"><button type="button" data-no="${p.no}" aria-label="Plot ${p.no}, ${cents(p.cents)} cents, ${STATUS_LABEL[p.status]}"><span class="no">${p.no}</span><span class="meta">${cents(p.cents)} cents${FACING_ON ? ' · ' + (p.facing === 'check' ? 'facing on enquiry' : facingText(p)) : ''}</span><span class="st"><i class="sw ${p.status}"></i>${STATUS_LABEL[p.status]}</span></button></li>`).join('');
 }
 function similar(p) {
   return plots.filter(q => q !== p && q.status === 'available' && q.band === p.band).map(q => ({ q, d: Math.hypot(q.c.x - p.c.x, q.c.y - p.c.y) })).sort((a, b) => a.d - b.d).slice(0, 4).map(x => x.q);
@@ -1253,13 +1316,14 @@ let simOpen = false;
 function renderCard() {
   const c = $('#card'), panel = $('#panel');
   if (!S.sel) { c.hidden = true; c.innerHTML = ''; panel.classList.remove('has-card'); simOpen = false; return; }
+  if (panel.classList.contains('peek')) return;
   const p = byNo[S.sel], sold = p.status === 'sold', sims = sold ? similar(p) : [];
   c.innerHTML = `
     <div class="hd"><div><p class="k">Plot</p><p class="num">${p.no}</p></div>
       <div class="status"><i class="sw ${p.status}"></i><div><b>${STATUS_LABEL[p.status]}</b><span>${STATUS_LINE[p.status]}</span></div></div>
       <button type="button" class="close" data-close aria-label="Close plot card">×</button></div>
     <div class="facts"><div><p class="k">Area</p><p class="fv">${cents(p.cents)}<small>cents</small></p><p class="fn">${BANDS[p.band]}</p></div>
-    ${FACING_ON ? `<div class="facing">${discSVG(p)}<div><p class="k">Facing${p.corner ? ' · Corner' : ''}</p><p class="fv">${facingText(p)}</p></div></div>` : ''}</div>
+    ${FACING_ON ? `<div class="facing">${discSVG(p)}<div><p class="k">Facing</p><p class="fv">${facingText(p)}</p></div></div>` : ''}</div>
     ${FACING_ON && FACING_NOTE_ON ? '<p class="fnote">Facing is from the layout plan. Please confirm with our team. Gold dot: the morning sun.</p>' : ''}
     <div class="price"><span>Price on request</span><span style="color:var(--muted)">${S.liveOk ? 'Live status' : 'Last saved status'}</span></div>
     <div class="actions"><button type="button" data-share>Share plot</button>${sold ? `<button type="button" class="solid" data-sim aria-expanded="${simOpen}">See similar available plots</button>` : `<a class="solid" target="_blank" rel="noopener" href="${waLink(MSG.plot(p.no))}">Enquire on WhatsApp</a>`}</div>
@@ -1282,7 +1346,9 @@ function openSheet(on) { const p = $('#panel'); if (isDesk()) return; p.classLis
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
 function msg(t) { $('#qmsg').textContent = t; }
 function setParam(k, v) { const u = new URL(location.href); if (v == null) u.searchParams.delete(k); else u.searchParams.set(k, v); history.replaceState(null, '', u); const pl = u.searchParams.get('plot'); $('#plan2d').href = PLAN2D + (pl ? '?plot=' + encodeURIComponent(pl) : ''); $('#fpsLink').href = $('#plan2d').href; }
+function railCue() { const r = $('.rail'), w = $('#railwrap'); if (r && w) w.classList.toggle('more', r.scrollLeft + r.clientWidth < r.scrollWidth - 6); }
 function initUI() {
+  $('.rail').addEventListener('scroll', railCue, { passive: true }); addEventListener('resize', railCue); setTimeout(railCue, 0);
   if (!FACING_ON) $('#facingSet').hidden = true;
   $('#pals').innerHTML = PALETTES.map(p => `<button type="button" data-p="${p.id}" aria-pressed="false"><span class="s" style="background:linear-gradient(135deg,${p.swatch[0]} 0 58%,${p.swatch[1]} 58%)"></span>${p.name}</button>`).join('');
   $('#pals').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; S.palId = b.dataset.p; pal = resolvePalette(S.palId, S.mode); applyPalette(); });
@@ -1336,7 +1402,7 @@ function chips() {
     plots.filter(p => !p.dim && p.no !== S.sel).sort((a, b) => rank[a.status] - rank[b.status]).slice(0, 20)
       .forEach(p => items.push({ id: 'p' + p.no, pr: rank[p.status], html: p.no, cls: 'chip', x: p.c.x, y: Y_PLOT + .6, z: p.c.y }));
   }
-  for (const l of landmarks.slice(0, 12)) items.push({ id: 'l' + l.name, pr: 4, html: `${l.name}<small>about ${(Math.max(.1, (l.distanceM || 0) / 1000)).toFixed(1)} km</small>`, cls: 'chip lm', x: l.x, y: (l.y || 0) + 6, z: l.z });
+  for (const l of landmarks.slice(0, 12)) items.push({ id: 'l' + l.name, pr: 4, html: l.name, cls: 'chip lm', x: l.x, y: (l.y || 0) + 6, z: l.z });
   const placed = [], seen = new Set();
   items.sort((a, b) => a.pr - b.pr);
   for (const it of items) {
@@ -1356,6 +1422,7 @@ function chips() {
 /* ================= loop ================= */
 const needle = () => $('#needle');
 function frame() {
+  if (pal && scene.fog) { const d = camera.position.distanceTo(controls.target), k = Math.max(1, d / 650); scene.fog.near = pal.fog.near * k; scene.fog.far = pal.fog.far * k; }   // distant views stay clear
   buildLabels(false);
   const f = new THREE.Vector3(); camera.getWorldDirection(f); const v = viewUp2();
   const right = { x: -v.y, y: v.x }, n = { x: 0, y: -1 }; const ang = Math.atan2(n.x * right.x + n.y * right.y, n.x * v.x + n.y * v.y) * 180 / Math.PI;
@@ -1392,6 +1459,7 @@ function loop(now) {
   if (tour) { stepTour(now); active = true; }
   if (fade) { stepFade(now); active = true; }
   if (liftAnim) { stepLift(now); active = true; }
+  if (treeAnim) { stepTrees(now); active = true; }
   if (controls.enabled && controls.update()) active = true;
   if (active || needs) {
     needs = false; frame(); renderNow();
