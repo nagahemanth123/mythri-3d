@@ -9,14 +9,20 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=20261210u">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..700&family=Anek+Telugu:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css?v=20261211te2">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
+</script>
+<script>
+  // Language before first paint: one choice for every PRID page (localStorage "prid.lang"; ?lang=te|en overrides it).
+  (function () { var l = null, q = new URLSearchParams(location.search).get('lang'); try { l = localStorage.getItem('prid.lang'); } catch (e) { }
+    if (q === 'te' || q === 'en') { l = q; try { localStorage.setItem('prid.lang', q); } catch (e) { } }
+    document.documentElement.lang = l === 'te' ? 'te' : 'en'; })();
 </script>
 <script>
   // Optional baked site model from the Blender artist. Set to './assets/site.glb' once it exists;
@@ -26,13 +32,13 @@
 </head>
 <body data-palette="gallery">
 
-<div id="stage" aria-label="3D model of the Mythri Enclave layout">
+<div id="stage" aria-label="3D model of the Mythri Enclave layout" data-i18n-aria="stage">
   <canvas id="c" tabindex="0" aria-describedby="a11y-hint"></canvas>
   <img id="still" alt="" aria-hidden="true" decoding="async" hidden>
   <div id="chips" aria-hidden="true"></div>
   <div id="plan" hidden></div>
   <div id="tip" aria-hidden="true"></div>
-  <p id="a11y-hint" class="sr">Drag to turn the model, pinch or scroll to zoom. Use the plot list to pick a plot by keyboard.</p>
+  <p id="a11y-hint" class="sr" data-i18n="hint">Drag to turn the model, pinch or scroll to zoom. Use the plot list to pick a plot by keyboard.</p>
 </div>
 
 <div id="top">
@@ -40,28 +46,31 @@
     <img class="mark" src="assets/prid-mark.png" alt="Prudhvi Raj Infra Developers" width="240" height="208">
     <div class="brand-text">
       <h1>Mythri Enclave</h1>
-      <p class="loc"><span class="rd">RTPP-Proddatur Road</span><span class="town">Rameshwaram, Proddatur</span></p>
+      <p class="loc"><span class="tn" lang="te">మైత్రి ఎన్‌క్లేవ్</span><span class="rd" data-i18n="road">RTPP-Proddatur Road</span><span class="town" data-i18n="town">Rameshwaram, Proddatur</span></p>
       <p class="by">Prudhvi Raj Infra Developers</p>
     </div>
   </header>
-  <nav id="modebar" aria-label="Choose a view">
+  <nav id="modebar" aria-label="Choose a view" data-i18n-aria="modebar">
     <div class="seg" role="tablist">
-      <button type="button" role="tab" data-m="plan" aria-selected="true">2D Model</button>
-      <button type="button" role="tab" data-m="3d" aria-selected="false">3D Model</button>
+      <button type="button" role="tab" data-m="plan" aria-selected="true">2D<span class="mw" data-i18n="m.model"> Model</span></button>
+      <button type="button" role="tab" data-m="3d" aria-selected="false">3D<span class="mw" data-i18n="m.model"> Model</span></button>
     </div>
   </nav>
+  <div class="lang" id="lang" role="group" aria-label="Language / భాష">
+    <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button><button type="button" data-lang="te" aria-pressed="false" lang="te">తెలుగు</button>
+  </div>
 </div>
 
-<nav id="views" aria-label="Camera views">
+<nav id="views" aria-label="Camera views" data-i18n-aria="views">
   <div class="railwrap" id="railwrap"><div class="rail">
-    <button type="button" data-view="overview" aria-pressed="true">Overview</button>
-    <button type="button" data-view="arch">Entrance</button>
-    <button type="button" data-view="tour">Tour</button>
+    <button type="button" data-view="overview" aria-pressed="true" data-i18n="v.overview">Overview</button>
+    <button type="button" data-view="arch" data-i18n="v.arch">Entrance</button>
+    <button type="button" data-view="tour" data-i18n="v.tour">Tour</button>
   </div><span class="railcue" aria-hidden="true"></span></div>
   <button type="button" id="sceneBtn" class="scene-btn" aria-expanded="false" aria-controls="scene" hidden>Scene</button>
 </nav>
 
-<div id="compass" role="img" aria-label="Compass">
+<div id="compass" role="img" aria-label="Compass" data-i18n-aria="compass">
   <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
     <circle cx="32" cy="32" r="30" class="c-ring"/>
     <g id="needle">
@@ -93,65 +102,65 @@
 <symbol id="i-power" viewBox="0 0 24 24"><path d="M3 21V11l6 4v-4l6 4V5h4v16zM2 21h20"/></symbol>
 <symbol id="i-go" viewBox="0 0 24 24"><path d="M3.5 11 20.5 3.5 13 20.5l-2-7.5z"/></symbol>
 </defs></svg>
-<aside id="panel" aria-label="Plots, amenities and nearby places">
-  <button type="button" class="grab" id="grab" aria-label="Show or hide the plot finder" aria-expanded="false"><span></span></button>
+<aside id="panel" aria-label="Plots, amenities and nearby places" data-i18n-aria="panel">
+  <button type="button" class="grab" id="grab" aria-label="Show or hide the plot finder" data-i18n-aria="grab" aria-expanded="false"><span></span></button>
   <section class="counts" aria-live="polite">
-    <div class="ct"><b id="nA">–</b><span><i class="sw available"></i>Available</span></div>
-    <div class="ct"><b id="nS">–</b><span><i class="sw sold"></i>Sold</span></div>
-    <div class="ct" id="ctH"><b id="nH">–</b><span><i class="sw hold"></i>On hold</span></div>
+    <div class="ct"><b id="nA">–</b><span><i class="sw available"></i><span data-i18n="c.available">Available</span></span></div>
+    <div class="ct"><b id="nS">–</b><span><i class="sw sold"></i><span data-i18n="c.sold">Sold</span></span></div>
+    <div class="ct" id="ctH"><b id="nH">–</b><span><i class="sw hold"></i><span data-i18n="c.hold">On hold</span></span></div>
     <span class="live" id="live"></span>
   </section>
 
   <div class="teasers">
-    <button type="button" class="teaser" data-go="site" aria-label="See all amenities">
+    <button type="button" class="teaser" data-go="site" aria-label="See all amenities" data-i18n-aria="tz.site.aria">
       <img src="assets/am-arch.webp" alt="" width="60" height="42">
-      <span class="tz-t"><b>Amenities</b><em>8 features ›</em></span>
+      <span class="tz-t"><b data-i18n="tab.site">Amenities</b><em data-i18n="tz.site">8 features ›</em></span>
     </button>
-    <button type="button" class="teaser" data-go="near" aria-label="See nearby landmarks">
+    <button type="button" class="teaser" data-go="near" aria-label="See nearby landmarks" data-i18n-aria="tz.near.aria">
       <img src="assets/lm-flyover.webp" alt="" width="60" height="42">
-      <span class="tz-t"><b>Nearby</b><em>4 landmarks ›</em></span>
+      <span class="tz-t"><b data-i18n="tab.near">Nearby</b><em data-i18n="tz.near">4 landmarks ›</em></span>
     </button>
   </div>
 
   <section id="card" class="card" hidden aria-live="polite"></section>
 
-  <div class="tabs" role="tablist" aria-label="Plots, amenities and nearby places">
-    <button type="button" role="tab" id="tb-plots" data-tab="plots" aria-selected="true" aria-controls="tabPlots">Plots</button>
-    <button type="button" role="tab" id="tb-site" data-tab="site" aria-selected="false" aria-controls="tabSite">Amenities</button>
-    <button type="button" role="tab" id="tb-near" data-tab="near" aria-selected="false" aria-controls="tabNear">Nearby</button>
+  <div class="tabs" role="tablist" aria-label="Plots, amenities and nearby places" data-i18n-aria="panel">
+    <button type="button" role="tab" id="tb-plots" data-tab="plots" aria-selected="true" aria-controls="tabPlots" data-i18n="tab.plots">Plots</button>
+    <button type="button" role="tab" id="tb-site" data-tab="site" aria-selected="false" aria-controls="tabSite" data-i18n="tab.site">Amenities</button>
+    <button type="button" role="tab" id="tb-near" data-tab="near" aria-selected="false" aria-controls="tabNear" data-i18n="tab.near">Nearby</button>
   </div>
 
   <div id="tabPlots" role="tabpanel" aria-labelledby="tb-plots" class="tabp">
   <section class="find" id="find">
-    <label for="q" class="sr">Find a plot</label>
+    <label for="q" class="sr" data-i18n="find">Find a plot</label>
     <div class="qrow">
       <svg class="qi" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <input id="q" type="search" inputmode="text" autocomplete="off" placeholder="Search plot number" aria-describedby="qmsg">
-      <button type="button" id="filtBtn" class="filt" aria-expanded="true" aria-controls="filters">Filters</button>
+      <input id="q" type="search" inputmode="text" autocomplete="off" placeholder="Search plot number" data-i18n-ph="search" aria-describedby="qmsg">
+      <button type="button" id="filtBtn" class="filt" aria-expanded="true" aria-controls="filters" data-i18n="filters">Filters</button>
     </div>
     <p id="qmsg" class="qmsg" aria-live="polite"></p>
   </section>
 
   <section id="filters" class="filters">
-    <fieldset><legend>Size</legend>
+    <fieldset><legend data-i18n="f.size">Size</legend>
       <div class="opts" data-group="band">
-        <button type="button" data-v="s">Under 5 cents <em data-n="s"></em></button>
-        <button type="button" data-v="m">5 to 7 cents <em data-n="m"></em></button>
-        <button type="button" data-v="l">7 cents and above <em data-n="l"></em></button>
+        <button type="button" data-v="s"><span data-i18n="band.s">Under 5 cents</span> <em data-n="s"></em></button>
+        <button type="button" data-v="m"><span data-i18n="band.m">5 to 7 cents</span> <em data-n="m"></em></button>
+        <button type="button" data-v="l"><span data-i18n="band.l">7 cents and above</span> <em data-n="l"></em></button>
       </div>
     </fieldset>
-    <fieldset id="facingSet"><legend>Facing</legend>
+    <fieldset id="facingSet"><legend data-i18n="f.facing">Facing</legend>
       <div class="opts" data-group="face">
-        <button type="button" data-v="North">North <em data-n="North"></em></button>
-        <button type="button" data-v="South">South <em data-n="South"></em></button>
-        <button type="button" data-v="East">East <em data-n="East"></em></button>
-        <button type="button" data-v="West">West <em data-n="West"></em></button>
-        <button type="button" data-v="Corner">Corner <em data-n="Corner"></em></button>
+        <button type="button" data-v="North"><span data-i18n="face.North">North</span> <em data-n="North"></em></button>
+        <button type="button" data-v="South"><span data-i18n="face.South">South</span> <em data-n="South"></em></button>
+        <button type="button" data-v="East"><span data-i18n="face.East">East</span> <em data-n="East"></em></button>
+        <button type="button" data-v="West"><span data-i18n="face.West">West</span> <em data-n="West"></em></button>
+        <button type="button" data-v="Corner"><span data-i18n="face.Corner">Corner</span> <em data-n="Corner"></em></button>
       </div>
     </fieldset>
     <div class="avail-row">
-      <button type="button" id="availOnly" class="toggle" aria-pressed="false">Show available only<span class="tk"></span></button>
-      <button type="button" id="clearF" class="link">Clear all</button>
+      <button type="button" id="availOnly" class="toggle" aria-pressed="false"><span data-i18n="f.avail">Show available only</span><span class="tk"></span></button>
+      <button type="button" id="clearF" class="link" data-i18n="f.clear">Clear all</button>
     </div>
     <p id="matchLine" class="match" aria-live="polite"></p>
   </section>
@@ -162,32 +171,32 @@
   </div>
 
   <section id="tabSite" role="tabpanel" aria-labelledby="tb-site" class="tabp info" hidden>
-    <p class="promise">We build it first, then we sell it. Walk the roads and check the drainage before you decide.</p>
-    <h2 class="lh">Infrastructure</h2>
+    <p class="promise" data-i18n="promise">We build it first, then we sell it. Walk the roads and check the drainage before you decide.</p>
+    <h2 class="lh" data-i18n="infra">Infrastructure</h2>
     <ul class="tiles" id="infraList"></ul>
-    <h2 class="lh">Amenities</h2>
+    <h2 class="lh" data-i18n="tab.site">Amenities</h2>
     <ul class="tiles" id="amenList"></ul>
   </section>
 
   <section id="tabNear" role="tabpanel" aria-labelledby="tb-near" class="tabp info" hidden>
-    <a class="dir" id="dirBtn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=14.73158,78.52401"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-go"/></svg>Directions to the site<small>Opens Google Maps</small></a>
+    <a class="dir" id="dirBtn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=14.73158,78.52401"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-go"/></svg><span data-i18n="dir">Directions to the site</span><small data-i18n="dir.sub">Opens Google Maps</small></a>
     <div id="nearList"></div>
-    <p class="note">Distances are by road from the layout gate, rounded. Flyover, temple and JSW Steel Plant distances are from PRID.</p>
+    <p class="note" data-i18n="near.note">Distances are by road from the layout gate, rounded. Flyover, temple and JSW Steel Plant distances are from PRID.</p>
   </section>
 
   <footer class="pfoot">
-    <h2 class="lh">Talk to us</h2>
+    <h2 class="lh" data-i18n="talk">Talk to us</h2>
     <ul class="contacts">
-      <li><span>Vinod Reddy</span><a href="tel:+916363626204">63 63 62 62 04</a></li>
-      <li><span>Vishal Reddy</span><a href="tel:+919093393939">90 93 39 39 39</a></li>
+      <li><span data-i18n="vinod">Vinod Reddy</span><a href="tel:+916363626204">63 63 62 62 04</a></li>
+      <li><span data-i18n="vishal">Vishal Reddy</span><a href="tel:+919093393939">90 93 39 39 39</a></li>
     </ul>
-    <p class="note">Plot status shown is indicative. Please confirm with our team. Price on request.</p>
+    <p class="note" data-i18n="foot.note">Plot status shown is indicative. Please confirm with our team. Price on request.</p>
     <p class="note"><span id="osm" class="osm"></span></p><a id="plan2d" hidden></a>
   </footer>
 </aside>
 
 <a id="enquire" class="enquire" target="_blank" rel="noopener" href="https://wa.me/916363626204">
-  <span class="eb"><span class="er"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="e1">Enquire on WhatsApp</span></span><span class="e2">Vinod Reddy · 63 63 62 62 04</span></span>
+  <span class="eb"><span class="er"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.4-1.1A8.5 8.5 0 1 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="e1" data-i18n="wa.btn">Enquire on WhatsApp</span></span><span class="e2"><span data-i18n="vinod">Vinod Reddy</span> · 63 63 62 62 04</span></span>
 </a>
 
 <div id="scene" class="scene" hidden role="dialog" aria-label="Scene">
@@ -203,7 +212,7 @@
 
 <div id="tourcap" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="fpsWarn" class="fpswarn" hidden><span id="fpsWho">This device</span> is struggling with the 3D model. <a id="fpsLink" href="./">Open the 2D model</a> <button type="button" id="fpsX" aria-label="Dismiss">Keep 3D</button></div>
+<div id="fpsWarn" class="fpswarn" hidden><span id="fpsWho">This device</span> <span data-i18n="fps.msg">is struggling with the 3D model.</span> <a id="fpsLink" href="./" data-i18n="fps.link">Open the 2D model</a> <button type="button" id="fpsX" aria-label="Dismiss" data-i18n="fps.keep" data-i18n-aria="fps.dismiss">Keep 3D</button></div>
 
 <div id="loader" role="status" aria-live="polite">
   <img class="ld-photo" src="assets/hero-establishing.jpg" alt="" aria-hidden="true" decoding="async" fetchpriority="high" onload="this.parentNode.classList.add('has-photo')">
@@ -211,10 +220,10 @@
     <img class="ld-logo" src="assets/prid-lockup.png" alt="Prudhvi Raj Infra Developers" width="474" height="520">
     <div class="ld-tx">
       <p class="ld-name">Mythri Enclave</p>
-      <p class="ld-loc">RTPP-Proddatur Road, Rameshwaram, Proddatur</p>
+      <p class="ld-loc" data-i18n="ld.loc">RTPP-Proddatur Road, Rameshwaram, Proddatur</p>
     </div>
     <div class="bar"><i id="bar"></i></div>
-    <p class="ld-step" id="ldStep">Preparing the model</p>
+    <p class="ld-step" id="ldStep" data-i18n="ld.prep">Preparing the model</p>
   </div>
 </div>
 
@@ -223,12 +232,12 @@
     <img class="ld-logo" src="assets/prid-lockup.png" alt="Prudhvi Raj Infra Developers" width="474" height="520">
     <div class="ld-tx">
       <p class="ld-name">Mythri Enclave</p>
-      <p class="ld-loc">This device can't show the 3D model.</p>
+      <p class="ld-loc" data-i18n="nogl">This device can't show the 3D model.</p>
     </div>
-    <a class="solid" id="noglLink" href="https://work.busyfox.in/mythri-options/options/1-survey-sheet/">Open the 2D plan</a>
+    <a class="solid" id="noglLink" href="https://work.busyfox.in/mythri-options/options/1-survey-sheet/" data-i18n="nogl.link">Open the 2D plan</a>
   </div>
 </div>
 
-<script type="module" src="./app.js?v=20261210u"></script>
+<script type="module" src="./app.js?v=20261211te2"></script>
 </body>
 </html>

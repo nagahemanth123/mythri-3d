@@ -10,11 +10,148 @@ import { PALETTES, resolvePalette } from './palettes.js';
 /* ================= constants ================= */
 const FEED = 'https://mythri-plots-feed.busyfox.workers.dev/', FALLBACK = '../data/plots-live.json';
 const WA = '916363626204', PLAN2D = 'https://work.busyfox.in/mythri-options/options/1-survey-sheet/';
-const MSG = {
-  plot: no => `Hi, I'm interested in Plot ${no} at Mythri Enclave, Proddatur. Please share the price and details.`,
-  gen: "Hi, I'm interested in plots at Mythri Enclave, Proddatur. Please share availability and price.",
-};
+const MSG = { plot: no => tl('wa.plot', { no }), gen: () => tl('wa.gen') };
 const FACING_ON = true, FACING_NOTE_ON = true;
+/* ================= language: EN | తెలుగు =================
+   One choice for every PRID page on work.busyfox.in: localStorage "prid.lang"; ?lang=te|en overrides it (set in <head>).
+   Telugu is everyday Rayalaseema speech: common English words in Telugu script. Plot numbers, phones and digits stay as they are. */
+const DICT = {
+  en: {
+    stage: '3D model of the Mythri Enclave layout', hint: 'Drag to turn the model, pinch or scroll to zoom. Use the plot list to pick a plot by keyboard.',
+    road: 'RTPP-Proddatur Road', town: 'Rameshwaram, Proddatur', modebar: 'Choose a view', 'm.model': ' Model',
+    views: 'Camera views', 'v.overview': 'Overview', 'v.arch': 'Entrance', 'v.tour': 'Tour', compass: 'Compass',
+    panel: 'Plots, amenities and nearby places', grab: 'Show or hide the plot finder',
+    'c.available': 'Available', 'c.sold': 'Sold', 'c.hold': 'On hold',
+    'tz.site.aria': 'See all amenities', 'tz.site': '8 features ›', 'tz.near.aria': 'See nearby landmarks', 'tz.near': '4 landmarks ›',
+    'tab.plots': 'Plots', 'tab.site': 'Amenities', 'tab.near': 'Nearby', find: 'Find a plot', search: 'Search plot number',
+    'f.size': 'Size', 'f.facing': 'Facing', 'band.s': 'Under 5 cents', 'band.m': '5 to 7 cents', 'band.l': '7 cents and above',
+    'f.avail': 'Show available only', 'f.clear': 'Clear all', filters: 'Filters',
+    'face.North': 'North', 'face.South': 'South', 'face.East': 'East', 'face.West': 'West', 'face.Corner': 'Corner', 'face.North-East': 'North-East', 'face.South-East': 'South-East', 'face.South-West': 'South-West', 'face.North-West': 'North-West',
+    promise: 'We build it first, then we sell it. Walk the roads and check the drainage before you decide.',
+    infra: 'Infrastructure', dir: 'Directions to the site', 'dir.sub': 'Opens Google Maps',
+    'near.note': 'Distances are by road from the layout gate, rounded. Flyover, temple and JSW Steel Plant distances are from PRID.',
+    talk: 'Talk to us', vinod: 'Vinod Reddy', vishal: 'Vishal Reddy',
+    'foot.note': 'Plot status shown is indicative. Please confirm with our team. Price on request.',
+    'fps.msg': 'is struggling with the 3D model.', 'fps.link': 'Open the 2D model', 'fps.keep': 'Keep 3D', 'fps.dismiss': 'Dismiss',
+    'fps.device': 'This device', 'fps.phone': 'This phone',
+    'ld.loc': 'RTPP-Proddatur Road, Rameshwaram, Proddatur', 'ld.prep': 'Preparing the model', 'ld.read': 'Reading the layout', 'ld.type': 'Setting the type',
+    'ld.build': 'Building plots, roads and wall', 'ld.env': 'Placing the surroundings', 'ld.glb': 'Loading the site model', 'ld.light': 'Lighting the site', 'ld.ready': 'Ready',
+    nogl: "This device can't show the 3D model.", 'nogl.link': 'Open the 2D plan',
+    'st.available': 'Available', 'st.hold': 'On hold', 'st.sold': 'Sold', 'st.line.hold': 'Held for a buyer. Ask to be told if it opens up.',
+    'wa.btn': 'Enquire on WhatsApp', 'wa.plotBtn': ({ no }) => `Enquire about Plot ${no}`,
+    'wa.plot': ({ no }) => `Hi, I'm interested in Plot ${no} at Mythri Enclave, Proddatur. Please share the price and details.`,
+    'wa.gen': "Hi, I'm interested in plots at Mythri Enclave, Proddatur. Please share availability and price.",
+    plot: ({ no }) => `Plot ${no}`, cents: ({ c }) => `${c} cents`, sqyd: ({ n }) => `${n} sq yd`, sqft: ({ n }) => `${n} sq ft`,
+    noPlot: ({ no }) => `There's no Plot ${no} on this plan. Check the number and try again.`,
+    updated: ({ t }) => `Updated ${t}`, lastSaved: 'Last saved plan',
+    feedmsg: ({ wa }) => `Showing the last saved plan. Ask us on <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a> for the latest status.`,
+    choose: 'Choose a plot from the list or tap one on the model.',
+    'cap.day': ({ t }) => `Shadows show the real morning sun, ${t} today`, 'cap.eve': ({ t }) => `Evening light, ${t} · street lights on`,
+    'tour.arrival': 'Arrival', 'tour.where': 'Mythri Enclave · Rameshwaram, Proddatur', 'tour.ent': 'The entrance', 'tour.arch': 'Grand Entrance Arch',
+    'tour.inside': 'Inside', 'tour.roads': '30 ft CC roads · avenue plantation', 'tour.built': 'Built first', 'tour.builtSub': 'Compound wall · solar fencing · street lights',
+    'tour.yours': 'Your plot',
+    match: ({ n, na }) => `${n} plot${n === 1 ? '' : 's'} match · ${na} available now`,
+    noMatch: ({ wa }) => `No plots match right now. Try another size or facing, or ask us on <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>.`,
+    'facing.check': 'Facing shared on enquiry', 'facing.check.short': 'facing on enquiry', twoRoads: 'Two roads', corner: 'Corner',
+    listAria: ({ no, c, st }) => `Plot ${no}, ${c} cents, ${st}`,
+    close: 'Close plot card', simBtn: 'Show similar plots', simLead: 'Available plots of a similar size, nearest first:',
+    call: 'Call', share: 'Share', area: 'Area', facing: 'Facing', price: 'Price', onReq: 'On request',
+    fnote: 'Facing is from the layout plan. Please confirm with our team.',
+    copied: ({ no }) => `Link copied. It opens on Plot ${no}.`, shareTitle: ({ no }) => `Plot ${no} · Mythri Enclave`, shareText: ({ no }) => `Plot ${no} at Mythri Enclave, Proddatur`,
+    landmarks: 'Landmarks', planAria: 'Site plan of Mythri Enclave with every plot and its status', zin: 'Zoom in', zout: 'Zoom out', fit: 'Show the whole site', fitT: 'Whole site', northArrow: 'North arrow',
+    entrance: 'Entrance', 'env.To Proddatur': 'To Proddatur', 'env.To RTPP': 'To RTPP',
+    'i.road': 'CC roads', 'i.road.s': '30 ft wide roads inside the layout', 'i.drain': 'Underground drainage', 'i.bolt': 'Electricity', 'i.drop': 'Water supply',
+    'i.arch': 'Grand entrance arch', 'i.arch.s': 'At the gate on RTPP-Proddatur Road', 'i.wall': 'Compound wall', 'i.wall.s': 'Around the layout',
+    'i.solar': 'Solar fencing', 'i.tree': 'Avenue plantation', 'i.tree.s': 'Trees along the roads',
+    'lm.fly': 'New RTPP flyover', 'lm.fly.s': 'Signal-free access', 'lm.fly.d': 'Beside the layout',
+    'lm.temple': 'Rameshwaram temple', 'lm.temple.s': 'Ancient temple', 'lm.temple.d': 'About 1 km',
+    'lm.rtpp': 'Rayalaseema Thermal Power Station', 'lm.rtpp.s': 'RTPP', 'lm.jsw': 'JSW Steel Plant', 'lm.jsw.s': 'Steel plant',
+    'n.town': 'In town', 'n.park': 'Gandhi Municipal Park', 'n.park.s': 'Park', 'n.post': 'Head Post Office, Proddatur', 'n.post.s': 'Post office',
+    'n.go': 'Getting around', 'n.rail': 'Proddatur railway station', 'n.rail.s': 'Railway station', 'n.bus': 'APSRTC bus station, Proddatur', 'n.bus.s': 'Bus station',
+    'n.air': 'Kadapa airport', 'n.air.s': 'Airport', km: ({ n }) => `${n} km`,
+    title: 'Mythri Enclave · Live plot model · Prudhvi Raj Infra Developers',
+  },
+  te: {
+    stage: 'Mythri Enclave లేఅవుట్ 3D మోడల్', hint: 'మోడల్ తిప్పడానికి లాగండి, జూమ్ కోసం పించ్ లేదా స్క్రోల్ చేయండి. కీబోర్డ్‌తో ప్లాట్ ఎంచుకోవడానికి ప్లాట్ లిస్ట్ వాడండి.',
+    road: 'RTPP-ప్రొద్దుటూరు రోడ్', town: 'రామేశ్వరం, ప్రొద్దుటూరు', modebar: 'వ్యూ ఎంచుకోండి', 'm.model': ' మోడల్',
+    views: 'కెమెరా వ్యూలు', 'v.overview': 'మొత్తం సైట్', 'v.arch': 'ఎంట్రన్స్', 'v.tour': 'టూర్', compass: 'కంపాస్',
+    panel: 'ప్లాట్లు, అమెనిటీస్, దగ్గర్లో ఉన్నవి', grab: 'ప్లాట్ లిస్ట్ చూపించు లేదా దాచు',
+    'c.available': 'అందుబాటులో', 'c.sold': 'అమ్ముడైనవి', 'c.hold': 'హోల్డ్‌లో',
+    'tz.site.aria': 'అన్ని అమెనిటీస్ చూడండి', 'tz.site': '8 సౌకర్యాలు ›', 'tz.near.aria': 'దగ్గర్లో ఉన్న ముఖ్యమైన ప్రదేశాలు చూడండి', 'tz.near': '4 ప్రదేశాలు ›',
+    'tab.plots': 'ప్లాట్లు', 'tab.site': 'అమెనిటీస్', 'tab.near': 'దగ్గర్లో', find: 'ప్లాట్ వెతకండి', search: 'ప్లాట్ నంబర్ వెతకండి',
+    'f.size': 'సైజు', 'f.facing': 'ఫేసింగ్', 'band.s': '5 సెంట్ల లోపు', 'band.m': '5 నుండి 7 సెంట్లు', 'band.l': '7 సెంట్లు, ఆ పైన',
+    'f.avail': 'అందుబాటులో ఉన్నవే', 'f.clear': 'క్లియర్', filters: 'ఫిల్టర్',
+    'face.North': 'ఉత్తరం', 'face.South': 'దక్షిణం', 'face.East': 'తూర్పు', 'face.West': 'పడమర', 'face.Corner': 'కార్నర్', 'face.North-East': 'ఈశాన్యం', 'face.South-East': 'ఆగ్నేయం', 'face.South-West': 'నైరుతి', 'face.North-West': 'వాయువ్యం',
+    promise: 'ముందు మేము కట్టి చూపిస్తాం, తర్వాతే అమ్ముతాం. నిర్ణయం తీసుకునే ముందు రోడ్ల మీద నడిచి, డ్రైనేజ్ చూసుకోండి.',
+    infra: 'ఇన్‌ఫ్రాస్ట్రక్చర్', dir: 'సైట్‌కి దారి', 'dir.sub': 'గూగుల్ మ్యాప్స్‌లో ఓపెన్ అవుతుంది',
+    'near.note': 'దూరాలు లేఅవుట్ గేట్ నుండి రోడ్డు మీద, సుమారుగా. ఫ్లైఓవర్, గుడి, JSW స్టీల్ ప్లాంట్ దూరాలు PRID చెప్పినవి.',
+    talk: 'మాతో మాట్లాడండి', vinod: 'వినోద్ రెడ్డి', vishal: 'విశాల్ రెడ్డి',
+    'foot.note': 'ఇక్కడ చూపిన ప్లాట్ స్టేటస్ సుమారుగా మాత్రమే. మా టీమ్‌తో ఒకసారి కన్ఫర్మ్ చేసుకోండి. ధర అడిగితే చెప్తాం.',
+    'fps.msg': '3D మోడల్ సరిగ్గా నడవట్లేదు.', 'fps.link': '2D మోడల్ ఓపెన్ చేయండి', 'fps.keep': '3D నే ఉంచు', 'fps.dismiss': 'మూసేయండి',
+    'fps.device': 'ఈ డివైస్‌లో', 'fps.phone': 'ఈ ఫోన్‌లో',
+    'ld.loc': 'RTPP-ప్రొద్దుటూరు రోడ్, రామేశ్వరం, ప్రొద్దుటూరు', 'ld.prep': 'మోడల్ రెడీ చేస్తున్నాం', 'ld.read': 'లేఅవుట్ చదువుతున్నాం', 'ld.type': 'అక్షరాలు సెట్ చేస్తున్నాం',
+    'ld.build': 'ప్లాట్లు, రోడ్లు, వాల్ కడుతున్నాం', 'ld.env': 'చుట్టుపక్కల పెడుతున్నాం', 'ld.glb': 'సైట్ మోడల్ లోడ్ అవుతోంది', 'ld.light': 'సైట్‌కి వెలుతురు పెడుతున్నాం', 'ld.ready': 'రెడీ',
+    nogl: 'ఈ డివైస్‌లో 3D మోడల్ రాదు.', 'nogl.link': '2D ప్లాన్ ఓపెన్ చేయండి',
+    'st.available': 'అందుబాటులో ఉంది', 'st.hold': 'హోల్డ్‌లో ఉంది', 'st.sold': 'అమ్ముడైంది', 'st.line.hold': 'ఒకరి కోసం హోల్డ్‌లో ఉంది. మళ్ళీ ఖాళీ అయితే చెప్పమని అడగండి.',
+    'wa.btn': 'వాట్సాప్‌లో అడగండి', 'wa.plotBtn': ({ no }) => `ప్లాట్ ${no} గురించి అడగండి`,
+    'wa.plot': ({ no }) => `నమస్తే, ప్రొద్దుటూరులోని Mythri Enclave లో ప్లాట్ ${no} గురించి తెలుసుకోవాలి. రేటు, వివరాలు పంపండి.`,
+    'wa.gen': 'నమస్తే, ప్రొద్దుటూరులోని Mythri Enclave లో ప్లాట్ల గురించి తెలుసుకోవాలి. ఏ ప్లాట్లు ఉన్నాయి, రేటు ఎంత, చెప్పండి.',
+    plot: ({ no }) => `ప్లాట్ ${no}`, cents: ({ c }) => `${c} సెంట్లు`, sqyd: ({ n }) => `${n} గజాలు`, sqft: ({ n }) => `${n} స్క్వేర్ ఫీట్`,
+    noPlot: ({ no }) => `ఈ ప్లాన్‌లో ప్లాట్ ${no} లేదు. నంబర్ చూసి మళ్ళీ టైప్ చేయండి.`,
+    updated: ({ t }) => `${t} కి అప్‌డేట్`, lastSaved: 'చివరిగా సేవ్ చేసిన ప్లాన్',
+    feedmsg: ({ wa }) => `చివరిగా సేవ్ చేసిన ప్లాన్ చూపిస్తున్నాం. లేటెస్ట్ స్టేటస్ కోసం <a href="${wa}" target="_blank" rel="noopener">వాట్సాప్‌లో</a> అడగండి.`,
+    choose: 'లిస్ట్ నుండి ఒక ప్లాట్ ఎంచుకోండి, లేదా మోడల్ మీద ప్లాట్ నొక్కండి.',
+    'cap.day': ({ t }) => `ఈరోజు ఉదయం ${t} ఎండ ప్రకారం నీడలు`, 'cap.eve': ({ t }) => `సాయంత్రం వెలుతురు, ${t} · స్ట్రీట్ లైట్లు ఆన్`,
+    'tour.arrival': 'స్వాగతం', 'tour.where': 'Mythri Enclave · రామేశ్వరం, ప్రొద్దుటూరు', 'tour.ent': 'ఎంట్రన్స్', 'tour.arch': 'గ్రాండ్ ఎంట్రన్స్ ఆర్చ్',
+    'tour.inside': 'లోపల', 'tour.roads': '30 అడుగుల సీసీ రోడ్లు · అవెన్యూ ప్లాంటేషన్', 'tour.built': 'ముందే కట్టాం', 'tour.builtSub': 'కాంపౌండ్ వాల్ · సోలార్ ఫెన్సింగ్ · స్ట్రీట్ లైట్లు',
+    'tour.yours': 'మీ ప్లాట్',
+    match: ({ n, na }) => `${n} ${n === 1 ? 'ప్లాట్ సరిపోయింది' : 'ప్లాట్లు సరిపోయాయి'} · ${na} ఇప్పుడు అందుబాటులో`,
+    noMatch: ({ wa }) => `ఇప్పుడు ఏ ప్లాట్ సరిపోలేదు. వేరే సైజు లేదా ఫేసింగ్ చూడండి, లేదా <a href="${wa}" target="_blank" rel="noopener">వాట్సాప్‌లో</a> అడగండి.`,
+    'facing.check': 'ఫేసింగ్ అడిగితే చెప్తాం', 'facing.check.short': 'ఫేసింగ్ అడిగితే చెప్తాం', twoRoads: 'రెండు రోడ్లు', corner: 'కార్నర్',
+    listAria: ({ no, c, st }) => `ప్లాట్ ${no}, ${c} సెంట్లు, ${st}`,
+    close: 'ప్లాట్ కార్డ్ మూసేయండి', simBtn: 'ఇలాంటి ప్లాట్లు చూడండి', simLead: 'ఇదే సైజులో అందుబాటులో ఉన్న ప్లాట్లు, దగ్గరివి ముందు:',
+    call: 'కాల్', share: 'షేర్', area: 'సైజు', facing: 'ఫేసింగ్', price: 'ధర', onReq: 'అడిగితే చెప్తాం',
+    fnote: 'ఫేసింగ్ లేఅవుట్ ప్లాన్ ప్రకారం ఇచ్చాం. మా టీమ్‌తో ఒకసారి కన్ఫర్మ్ చేసుకోండి.',
+    copied: ({ no }) => `లింక్ కాపీ అయింది. ఇది ప్లాట్ ${no} దగ్గర ఓపెన్ అవుతుంది.`, shareTitle: ({ no }) => `ప్లాట్ ${no} · Mythri Enclave`, shareText: ({ no }) => `ప్రొద్దుటూరు Mythri Enclave లో ప్లాట్ ${no}`,
+    landmarks: 'ముఖ్యమైన ప్రదేశాలు', planAria: 'Mythri Enclave సైట్ ప్లాన్, ప్రతి ప్లాట్ స్టేటస్‌తో', zin: 'జూమ్ ఇన్', zout: 'జూమ్ అవుట్', fit: 'మొత్తం సైట్ చూపించు', fitT: 'మొత్తం సైట్', northArrow: 'ఉత్తరం దిక్కు',
+    entrance: 'ఎంట్రన్స్', 'env.To Proddatur': 'ప్రొద్దుటూరు వైపు', 'env.To RTPP': 'RTPP వైపు',
+    'i.road': 'సీసీ రోడ్లు', 'i.road.s': 'లేఅవుట్ లోపల 30 అడుగుల రోడ్లు', 'i.drain': 'అండర్‌గ్రౌండ్ డ్రైనేజ్', 'i.bolt': 'కరెంట్', 'i.drop': 'వాటర్ సప్లై',
+    'i.arch': 'గ్రాండ్ ఎంట్రన్స్ ఆర్చ్', 'i.arch.s': 'RTPP-ప్రొద్దుటూరు రోడ్ మీద గేట్ దగ్గర', 'i.wall': 'కాంపౌండ్ వాల్', 'i.wall.s': 'లేఅవుట్ చుట్టూ',
+    'i.solar': 'సోలార్ ఫెన్సింగ్', 'i.tree': 'అవెన్యూ ప్లాంటేషన్', 'i.tree.s': 'రోడ్ల పక్కన చెట్లు',
+    'lm.fly': 'కొత్త RTPP ఫ్లైఓవర్', 'lm.fly.s': 'సిగ్నల్ లేకుండా రాకపోకలు', 'lm.fly.d': 'లేఅవుట్ పక్కనే',
+    'lm.temple': 'రామేశ్వరం గుడి', 'lm.temple.s': 'పురాతన గుడి', 'lm.temple.d': 'సుమారు 1 కి.మీ.',
+    'lm.rtpp': 'రాయలసీమ థర్మల్ పవర్ స్టేషన్', 'lm.rtpp.s': 'RTPP', 'lm.jsw': 'JSW స్టీల్ ప్లాంట్', 'lm.jsw.s': 'స్టీల్ ప్లాంట్',
+    'n.town': 'టౌన్‌లో', 'n.park': 'గాంధీ మున్సిపల్ పార్క్', 'n.park.s': 'పార్క్', 'n.post': 'హెడ్ పోస్టాఫీస్, ప్రొద్దుటూరు', 'n.post.s': 'పోస్టాఫీస్',
+    'n.go': 'రాకపోకలు', 'n.rail': 'ప్రొద్దుటూరు రైల్వే స్టేషన్', 'n.rail.s': 'రైల్వే స్టేషన్', 'n.bus': 'APSRTC బస్టాండ్, ప్రొద్దుటూరు', 'n.bus.s': 'బస్టాండ్',
+    'n.air': 'కడప ఎయిర్‌పోర్ట్', 'n.air.s': 'ఎయిర్‌పోర్ట్', km: ({ n }) => `${n} కి.మీ.`,
+    title: 'Mythri Enclave · మైత్రి ఎన్‌క్లేవ్ · లైవ్ ప్లాట్ మోడల్',
+  },
+};
+let LANG = document.documentElement.lang === 'te' ? 'te' : 'en';
+function tl(k, vars) { const v = DICT[LANG][k] ?? DICT.en[k]; return typeof v === 'function' ? v(vars || {}) : (v ?? k); }
+const stLabel = s => tl('st.' + s), cnt = c => tl('cents', { c: cents(c) });
+function applyStatic() {
+  document.documentElement.lang = LANG; document.title = tl('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tl(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', tl(el.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => el.setAttribute('placeholder', tl(el.dataset.i18nPh)));
+  document.querySelectorAll('[data-i18n-title]').forEach(el => el.setAttribute('title', tl(el.dataset.i18nTitle)));
+  document.querySelectorAll('#lang [data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+}
+function setLang(l) {
+  if (!DICT[l] || l === LANG) return;
+  LANG = l; try { localStorage.setItem('prid.lang', l); } catch (e) { }
+  setParam('lang', null);
+  const pn = $('#panel'), st = pn ? pn.scrollTop : 0;
+  applyStatic();
+  if (!plots.length) return;            // still loading: the rest renders in the chosen language
+  counts(); applyFilters(); renderCard(); updateEnquire(); liveLine(); renderInfo(); caption();
+  if (P2.built) planApply();
+  if (pn && !S.sel) pn.scrollTop = st;
+  document.fonts.ready.then(() => { resize(); if (P2.built) planApply(); });
+  req();
+}
+
 const sqyd = c => Math.round(c * 48.4).toLocaleString('en-IN'), sqft = c => Math.round(c * 435.6).toLocaleString('en-IN');
 const LAT = FRAME.SITE_LAT ?? 14.732, LON = FRAME.SITE_LON ?? 78.523;   // site, from frame.js
 // Site anchors in RAW mythri.json pixels; everything else (north, sun, compass, presets, arch side) is derived at runtime via frame.js.
@@ -22,8 +159,6 @@ const MAIN_ROAD_PX = FRAME.MAIN_ROAD_EDGE || [[303, 1585], [30, 1180]];   // bou
 const GATE_PX = [176, 1318];                      // gate / avenue mouth
 const ROAD_W = 9.144;                      // 30 ft
 const Y_ROAD = 0, Y_PLINTH = 0.08, Y_PLOT = 0.15, Y_KERB = 0.165, GAP = 0.04, LIFT = 0.25;
-const STATUS_LABEL = { available: 'Available', hold: 'On hold', sold: 'Sold' };
-const STATUS_LINE = { available: 'Open for enquiry', hold: 'Held for a buyer. Ask to be told if it opens up.', sold: 'This plot is sold.' };
 const BANDS = { s: 'Under 5 cents', m: '5 to 7 cents', l: '7 cents and above' };
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -217,41 +352,41 @@ let needs = true; const req = () => { needs = true; };
 
 async function boot() {
   if (!hasGL2()) { showNoGL(); return; }
-  progress(.08, 'Preparing the model');
+  progress(.08, tl('ld.prep'));
   const glbP = GLB_URL ? fetchGLB(GLB_URL) : Promise.resolve(null);
   const heroP = fetch('./assets/hero-cameras.json').then(r => r.ok ? r.json() : null).catch(() => null);
   const fontP = Promise.race([Promise.all([document.fonts.load('600 100px "Anek Latin"'), document.fonts.load('500 14px "Anek Latin"')]), new Promise(r => setTimeout(r, 2500))]);
   const dataP = Promise.all([fetch('../data/mythri.json').then(r => r.json()), fetch('../data/facing.json').then(r => r.json())]);
   const liveP = loadLive();
-  const [M, FACE] = await dataP; progress(.35, 'Reading the layout');
-  await fontP; progress(.5, 'Setting the type');
+  const [M, FACE] = await dataP; progress(.35, tl('ld.read'));
+  await fontP; progress(.5, tl('ld.type'));
   await Promise.race([liveP, new Promise(r => setTimeout(r, 2200))]);
-  progress(.62, 'Building plots, roads and wall');
+  progress(.62, tl('ld.build'));
   initRenderer();
   T = makeTextures(); ATLAS = glyphAtlas(); suns = computeSuns();
   buildData(M, FACE);
   buildScene();
   pal = resolvePalette(S.palId, S.mode); applyPalette(true);
   const glbMounted = glbP.then(g => { if (g) mountGLB(g); });
-  progress(.74, 'Placing the surroundings');
+  progress(.74, tl('ld.env'));
   await Promise.race([loadEnvironment(), wait(5000)]);
-  progress(.84, 'Loading the site model');
+  progress(.84, tl('ld.glb'));
   if (pal.id === 'daylight') await Promise.race([glbMounted, wait(12000)]);
   HERO = await Promise.race([heroP, wait(1500)]);
-  progress(.94, 'Lighting the site');
+  progress(.94, tl('ld.light'));
   initUI(); initControls();
   const deep = qs.get('plot'), est = reduced ? null : heroPose('establishing');
   setView('overview', true);
   if (est) placeCamera(est);
   renderer.compile(scene, camera);
   frame(); renderNow();
-  progress(1, 'Ready'); if (navigator.webdriver) console.log('ready at', Math.round(performance.now()));
+  progress(1, tl('ld.ready')); if (navigator.webdriver) console.log('ready at', Math.round(performance.now()));
   const L = $('#loader'), slow = L.classList.contains('has-photo');
   setTimeout(() => L.classList.add('out'), 180);
   fpsArm(2000 + (slow ? 1500 : 900));   // count only after 2 s of steady rendering past the reveal
   setTimeout(() => { L.style.display = 'none'; }, slow ? 1500 : 900);
   const hold = est ? 1500 : 700;
-  if (deep) { const no = byNo[deep.toUpperCase()] ? deep.toUpperCase() : deep; if (byNo[no]) setTimeout(() => select(no, { fly: true, dur: est ? 2600 : 950 }), hold); else { msg(`There's no Plot ${deep} on this plan. Check the number and try again.`); if (est) setTimeout(() => flyTo(viewPose('overview'), 2600), hold); } }
+  if (deep) { const no = byNo[deep.toUpperCase()] ? deep.toUpperCase() : deep; if (byNo[no]) setTimeout(() => select(no, { fly: true, dur: est ? 2600 : 950 }), hold); else { msg(tl('noPlot', { no: deep })); if (est) setTimeout(() => flyTo(viewPose('overview'), 2600), hold); } }
   else if (qs.get('view') === 'arrival') setTimeout(startTour, hold + 200);
   else if (est) setTimeout(() => { if (!tween && !tour && !S.sel) flyTo(viewPose('overview'), 2800); }, hold);
   if (qs.get('view') !== '3d' && qs.get('view') !== 'arrival') setMode('plan');   // the 2D model opens first
@@ -281,11 +416,11 @@ async function loadLive() {
 }
 function liveLine() {
   const el = $('#live'); if (!el || !S.liveAt) return;
-  const t = S.liveAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
-  el.textContent = S.liveOk ? `Updated ${t}` : 'Last saved plan';
+  const tm = S.liveAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
+  el.textContent = S.liveOk ? tl('updated', { t: tm }) : tl('lastSaved');
   el.classList.toggle('stale', !S.liveOk);
   let fm = $('#feedmsg');
-  if (!S.liveOk) { if (!fm) { fm = document.createElement('p'); fm.id = 'feedmsg'; fm.className = 'qmsg'; fm.style.cssText = 'padding:0 16px 6px;color:var(--muted)'; $('.counts').after(fm); } fm.innerHTML = `Showing the last saved plan. Ask us on <a href="${waLink(MSG.gen)}" target="_blank" rel="noopener">WhatsApp</a> for the latest status.`; }
+  if (!S.liveOk) { if (!fm) { fm = document.createElement('p'); fm.id = 'feedmsg'; fm.className = 'qmsg'; fm.style.cssText = 'padding:0 16px 6px;color:var(--muted)'; $('.counts').after(fm); } fm.innerHTML = tl('feedmsg', { wa: waLink(MSG.gen()) }); }
   else if (fm) fm.remove();
 }
 
@@ -853,7 +988,7 @@ function applyPalette(first) {
 }
 function caption() {
   const s = suns[pal.mode === 'evening' ? 'evening' : 'day'];
-  $('#caption').textContent = pal.mode === 'evening' ? `Evening light, ${s.label} · street lights on` : `Shadows show the real morning sun, ${s.label} today`;
+  $('#caption').textContent = tl(pal.mode === 'evening' ? 'cap.eve' : 'cap.day', { t: s.label });
 }
 function sunNote() {
   const s = suns[pal.mode === 'evening' ? 'evening' : 'day'];
@@ -882,7 +1017,7 @@ async function loadEnvironment() {
 }
 function addEnvViews() {
   const rail = $('.rail');
-  if (!rail.querySelector('[data-view=area]')) rail.querySelector('[data-view=tour]').insertAdjacentHTML('beforebegin', '<button type="button" data-view="area">Nearby</button>');
+  if (!rail.querySelector('[data-view=area]')) rail.querySelector('[data-view=tour]').insertAdjacentHTML('beforebegin', `<button type="button" data-view="area" data-i18n="tab.near">${tl('tab.near')}</button>`);
   railCue();
 }
 /* ================= baked site model (GLB) =================
@@ -1042,7 +1177,7 @@ function stepTween(now) {
 let currentView = 'overview';
 function setView(name, instant) {
   if (name === 'tour') { startTour(); return; }
-  if (name === 'plot' && !S.sel) { toast('Choose a plot from the list or tap one on the model.'); setTab('plots', { open: false }); openSheet(true); setTimeout(() => $('#q').focus(), 300); return; }
+  if (name === 'plot' && !S.sel) { toast(tl('choose')); setTab('plots', { open: false }); openSheet(true); setTimeout(() => $('#q').focus(), 300); return; }
   endTour(); currentView = name;
   $$('.rail button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
   $('#northUp').hidden = name !== 'plan';
@@ -1113,15 +1248,15 @@ function startTour() {
   if (reduced) { select(p.no, { fly: true }); return; }
   endTour(); if (tween) { tween = null; }
   const V = (x, y, z) => new THREE.Vector3(x, y, z), C = pts => new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5);
-  const capPlot = ['Your plot', `Plot ${p.no} · ${cents(p.cents)} cents`], capBuilt = ['Built first', 'Compound wall · solar fencing · street lights'];
+  const capPlot = [tl('tour.yours'), `${tl('plot', { no: p.no })} · ${cnt(p.cents)}`], capBuilt = [tl('tour.built'), tl('tour.builtSub')];
   const est = heroPose('establishing'), ave = heroPose('avenue'), segs = [];
   if (S.glb && est && ave) {
-    segs.push({ hold: est, dur: 3600, still: 'establishing', jumpAt: 650, cap: ['Arrival', 'Mythri Enclave · Rameshwaram, Proddatur'] });
+    segs.push({ hold: est, dur: 3600, still: 'establishing', jumpAt: 650, cap: [tl('tour.arrival'), tl('tour.where')] });
     const dA = Math.max(8, (ave.pos.x - A.x) * -aW.x + (ave.pos.z - A.y) * -aW.y), ax = ave.pos.x + aW.x * dA - A.x, az = ave.pos.z + aW.y * dA - A.y;  // avenue camera: distance back from the arch + side offset
     const back = d => V(A.x + ax - aW.x * d, 0, A.y + az - aW.y * d);
     const q1 = back(dA + 34), q2 = back(dA + 12); q1.y = 15; q2.y = 5;
-    segs.push({ curve: C([est.pos, q1, q2, ave.pos]), dur: 7500, from: est, to: ave, caps: [[.3, 'The entrance', 'Grand Entrance Arch']] });
-    segs.push({ hold: ave, dur: 3400, still: 'avenue', cap: ['Inside', '30 ft CC roads · avenue plantation'] });
+    segs.push({ curve: C([est.pos, q1, q2, ave.pos]), dur: 7500, from: est, to: ave, caps: [[.3, tl('tour.ent'), tl('tour.arch')]] });
+    segs.push({ hold: ave, dur: 3400, still: 'avenue', cap: [tl('tour.inside'), tl('tour.roads')] });
     segs.push({ curve: C([ave.pos, V(A.x + aW.x * 60, 6, A.y + aW.y * 60), V(A.x + aW.x * 105, 9, A.y + aW.y * 105), end.pos]), dur: 9000, from: ave, to: end, caps: [[.12, ...capBuilt], [.8, ...capPlot]] });
   } else {
     const pts = [];
@@ -1130,8 +1265,8 @@ function startTour() {
     pts.push(V(A.x + nOut.x * 70, 9, A.y + nOut.y * 70), V(A.x + nOut.x * 12, 5, A.y + nOut.y * 12), V(A.x - aW.x * -10, 5.5, A.y - aW.y * -10),
       V(A.x + aW.x * 60, 6, A.y + aW.y * 60), V(A.x + aW.x * 105, 9, A.y + aW.y * 105), end.pos.clone());
     const n = pts.length - 1, uFromEnd = m => (n - m) / n;
-    segs.push({ curve: C(pts), dur: 22000, from: null, to: end, caps: [[0, 'Arrival', 'Mythri Enclave · Rameshwaram, Proddatur'], [uFromEnd(5), 'The entrance', 'Grand Entrance Arch'],
-      [uFromEnd(3) - .01, 'Inside', '30 ft CC roads · avenue plantation'], [uFromEnd(2), ...capBuilt], [uFromEnd(.6), ...capPlot]] });
+    segs.push({ curve: C(pts), dur: 22000, from: null, to: end, caps: [[0, tl('tour.arrival'), tl('tour.where')], [uFromEnd(5), tl('tour.ent'), tl('tour.arch')],
+      [uFromEnd(3) - .01, tl('tour.inside'), tl('tour.roads')], [uFromEnd(2), ...capBuilt], [uFromEnd(.6), ...capPlot]] });
   }
   tour = { segs, p, end, t0: performance.now(), si: -1, cap: '', f0: camera.fov };
   controls.enabled = false; controls.maxPolarAngle = 89 * Math.PI / 180; treesFor('tour');
@@ -1217,7 +1352,7 @@ function hover() {
   hoverRaf = 0; if (!hoverEv || tween || tour) return; const p = pick(hoverEv), tip = $('#tip');
   if (!p) { hoverOff(); return; }
   const r = $('#stage').getBoundingClientRect();
-  tip.innerHTML = `Plot ${p.no} · ${cents(p.cents)} cents · ${STATUS_LABEL[p.status]}`;
+  tip.textContent = `${tl('plot', { no: p.no })} · ${cnt(p.cents)} · ${stLabel(p.status)}`;
   tip.style.transform = `translate(${hoverEv.clientX - r.left + 14}px, ${hoverEv.clientY - r.top + 14}px)`; tip.style.opacity = 1;
   $('#c').style.cursor = 'pointer'; hoverNo = p.no;
 }
@@ -1276,9 +1411,9 @@ function applyFilters() {
   recolour(false); renderList();
   const ml = $('#matchLine');
   if (!act) ml.textContent = '';
-  else if (!n) ml.innerHTML = `No plots match right now. Try another size or facing, or ask us on <a href="${waLink(MSG.gen)}" target="_blank" rel="noopener">WhatsApp</a>.`;
-  else ml.textContent = `${n} plot${n === 1 ? '' : 's'} match · ${na} available now`;
-  const fc = S.filt.band.size + S.filt.face.size + (S.filt.avail ? 1 : 0); $('#filtBtn').innerHTML = fc ? `Filters <em>${fc}</em>` : 'Filters';
+  else if (!n) ml.innerHTML = tl('noMatch', { wa: waLink(MSG.gen()) });
+  else ml.textContent = tl('match', { n, na });
+  const fc = S.filt.band.size + S.filt.face.size + (S.filt.avail ? 1 : 0); $('#filtBtn').innerHTML = fc ? `${tl('filters')} <em>${fc}</em>` : tl('filters');
   optCounts(); req();
 }
 function optCounts() {
@@ -1292,18 +1427,18 @@ function counts() {
   $('#nA').textContent = c.available; $('#nH').textContent = c.hold; $('#nS').textContent = c.sold; $('#ctH').hidden = !c.hold;
 }
 function facingText(p) {
-  if (p.facing === 'check') return 'Facing shared on enquiry';
+  if (p.facing === 'check') return tl('facing.check');
   const parts = [...new Set(String(p.facing).split(/\s*&\s*|\s*,\s*/).map(x => x.trim()).filter(Boolean))];
   const OPP = { North: 'South', South: 'North', East: 'West', West: 'East' };
-  const opposite = parts.length === 2 && OPP[parts[0]] === parts[1];
-  return opposite ? 'Two roads · ' + parts.join(', ') : p.corner ? 'Corner · ' + parts.join(', ') : parts.length > 1 ? parts.join(', ') : parts[0];
+  const opposite = parts.length === 2 && OPP[parts[0]] === parts[1], words = parts.map(w => DICT[LANG]['face.' + w] || w).join(', ');
+  return opposite ? tl('twoRoads') + ' · ' + words : p.corner ? tl('corner') + ' · ' + words : words;
 }
 function renderList() {
   const act = filtActive();
   const RK = { available: 0, hold: 1, sold: 2 };
   const list = [...plots].sort((a, b) => act ? ((a.dim - b.dim) || natKey(a.no) - natKey(b.no)) : (RK[a.status] - RK[b.status]) || natKey(a.no) - natKey(b.no));
   const nOf = st => plots.filter(q => q.status === st).length; let lastSt = null; $('#list').classList.toggle('grouped', !act);
-  $('#list').innerHTML = list.map(p => `${!act && p.status !== lastSt ? `<li class="sec">${STATUS_LABEL[(lastSt = p.status)]}<span>${nOf(p.status)}</span></li>` : ''}<li class="${p.dim ? 'dim' : ''}${p.no === S.sel ? ' on' : ''}"><button type="button" data-no="${p.no}" aria-label="Plot ${p.no}, ${cents(p.cents)} cents, ${STATUS_LABEL[p.status]}"><span class="no ${p.status}">${p.no}</span><span class="tx"><b>Plot ${p.no}</b><span class="meta">${cents(p.cents)} cents${FACING_ON ? ' · ' + (p.facing === 'check' ? 'facing on enquiry' : facingText(p)) : ''}</span></span><span class="st ${p.status}">${STATUS_LABEL[p.status]}</span></button></li>`).join('');
+  $('#list').innerHTML = list.map(p => `${!act && p.status !== lastSt ? `<li class="sec">${tl('c.' + (lastSt = p.status))}<span>${nOf(p.status)}</span></li>` : ''}<li class="${p.dim ? 'dim' : ''}${p.no === S.sel ? ' on' : ''}"><button type="button" data-no="${p.no}" aria-label="${tl('listAria', { no: p.no, c: cents(p.cents), st: stLabel(p.status) })}"><span class="no ${p.status}">${p.no}</span><span class="tx"><b>${tl('plot', { no: p.no })}</b><span class="meta">${cnt(p.cents)}${FACING_ON ? ' · ' + (p.facing === 'check' ? tl('facing.check.short') : facingText(p)) : ''}</span></span><span class="st ${p.status}">${stLabel(p.status)}</span></button></li>`).join('');
 }
 function similar(p) {
   return plots.filter(q => q !== p && q.status === 'available' && q.band === p.band).map(q => ({ q, d: Math.hypot(q.c.x - p.c.x, q.c.y - p.c.y) })).sort((a, b) => a.d - b.d).slice(0, 4).map(x => x.q);
@@ -1328,19 +1463,19 @@ function renderCard() {
   const I_CALL = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4.1-2 1.4a11 11 0 0 0 6.4 6.4l1.4-2 4.1 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   const I_SHARE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 11H6.5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 17.5 11h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   c.innerHTML = `
-    <div class="hd"><div><h2 class="num">Plot ${p.no}</h2>
-      <p class="sub"><span class="pill ${p.status}"><i class="sw ${p.status}"></i>${STATUS_LABEL[p.status]}</span><span>${cents(p.cents)} cents</span></p></div>
-      <button type="button" class="close" data-close aria-label="Close plot card">${I_X}</button></div>
-    ${p.status === 'hold' ? `<p class="pline">${STATUS_LINE.hold}</p>` : ''}
-    <div class="actions">${sold ? `<button type="button" class="solid" data-sim aria-expanded="${simOpen}">Show similar plots</button>` : `<a class="solid" target="_blank" rel="noopener" href="${waLink(MSG.plot(p.no))}">Enquire on WhatsApp<small>Vinod Reddy</small></a>`}
-      <a class="sq" href="tel:+916363626204">${I_CALL}Call</a><button type="button" class="sq" data-share>${I_SHARE}Share</button></div>
-    ${sold && simOpen ? `<div class="sims" id="sims">${sims.length ? `<p>Available plots of a similar size, nearest first:</p><div class="row">${sims.map(q => `<button type="button" data-go="${q.no}">${q.no}<small>${cents(q.cents)} cents</small></button>`).join('')}</div>` : `<p>No plots match right now. Try another size or facing, or ask us on <a href="${waLink(MSG.gen)}" target="_blank" rel="noopener">WhatsApp</a>.</p>`}</div>` : ''}
+    <div class="hd"><div><h2 class="num">${tl('plot', { no: p.no })}</h2>
+      <p class="sub"><span class="pill ${p.status}"><i class="sw ${p.status}"></i>${stLabel(p.status)}</span><span>${cnt(p.cents)}</span></p></div>
+      <button type="button" class="close" data-close aria-label="${tl('close')}">${I_X}</button></div>
+    ${p.status === 'hold' ? `<p class="pline">${tl('st.line.hold')}</p>` : ''}
+    <div class="actions">${sold ? `<button type="button" class="solid" data-sim aria-expanded="${simOpen}">${tl('simBtn')}</button>` : `<a class="solid" target="_blank" rel="noopener" href="${waLink(MSG.plot(p.no))}">${tl('wa.btn')}<small>${tl('vinod')}</small></a>`}
+      <a class="sq" href="tel:+916363626204">${I_CALL}${tl('call')}</a><button type="button" class="sq" data-share>${I_SHARE}${tl('share')}</button></div>
+    ${sold && simOpen ? `<div class="sims" id="sims">${sims.length ? `<p>${tl('simLead')}</p><div class="row">${sims.map(q => `<button type="button" data-go="${q.no}">${q.no}<small>${cnt(q.cents)}</small></button>`).join('')}</div>` : `<p>${tl('noMatch', { wa: waLink(MSG.gen()) })}</p>`}</div>` : ''}
     <div class="group">
-      <div class="row"><div><p class="k">Area</p><p class="v">${cents(p.cents)} cents</p></div><p class="n">${sqyd(p.cents)} sq yd<br>${sqft(p.cents)} sq ft</p></div>
-      ${FACING_ON ? `<div class="row"><div><p class="k">Facing</p><p class="v">${facingText(p)}</p></div></div>` : ''}
-      ${sold ? '' : '<div class="row"><div><p class="k">Price</p><p class="v">On request</p></div></div>'}
+      <div class="row"><div><p class="k">${tl('area')}</p><p class="v">${cnt(p.cents)}</p></div><p class="n">${tl('sqyd', { n: sqyd(p.cents) })}<br>${tl('sqft', { n: sqft(p.cents) })}</p></div>
+      ${FACING_ON ? `<div class="row"><div><p class="k">${tl('facing')}</p><p class="v">${facingText(p)}</p></div></div>` : ''}
+      ${sold ? '' : `<div class="row"><div><p class="k">${tl('price')}</p><p class="v">${tl('onReq')}</p></div></div>`}
     </div>
-    ${FACING_ON && FACING_NOTE_ON ? '<p class="fnote">Facing is from the layout plan. Please confirm with our team.</p>' : ''}`;
+    ${FACING_ON && FACING_NOTE_ON ? `<p class="fnote">${tl('fnote')}</p>` : ''}`;
   c.hidden = false; panel.classList.add('has-card'); panel.classList.remove('open');
   if (isDesk()) c.scrollIntoView({ block: 'nearest' }); else panel.scrollTop = 0;
 }
@@ -1348,51 +1483,35 @@ function updateEnquire() {
   const e = $('#enquire'), p = S.sel ? byNo[S.sel] : null;
   // one Enquire element at a time: the card carries it while a plot is open on phones
   e.style.display = p ? 'none' : '';
-  e.href = p && p.status !== 'sold' ? waLink(MSG.plot(p.no)) : waLink(MSG.gen);
-  e.querySelector('.e1').textContent = p && p.status !== 'sold' ? `Enquire about Plot ${p.no}` : 'Enquire on WhatsApp';
+  e.href = p && p.status !== 'sold' ? waLink(MSG.plot(p.no)) : waLink(MSG.gen());
+  e.querySelector('.e1').textContent = p && p.status !== 'sold' ? tl('wa.plotBtn', { no: p.no }) : tl('wa.btn');
   if (p) document.documentElement.style.setProperty('--enqH', '0px'); else document.documentElement.style.removeProperty('--enqH'); resize();
 }
 
 /* ================= amenities + nearby ================= */
 // Facts: amenities from PRID's brochure (facts.json). Distances = road distance from the gate
 // (owner pin 14.73158, 78.52401), checked 10 Dec 2026; flyover, temple and JSW from PRID.
-const INFRA = [
-  ['road', 'CC roads', '30 ft wide roads inside the layout'],
-  ['drain', 'Underground drainage', ''],
-  ['bolt', 'Electricity', ''],
-  ['drop', 'Water supply', ''],
-];
-const AMEN = [
-  ['arch', 'Grand entrance arch', 'At the gate on RTPP-Proddatur Road'],
-  ['wall', 'Compound wall', 'Around the layout'],
-  ['solar', 'Solar fencing', ''],
-  ['tree', 'Avenue plantation', 'Trees along the roads'],
-];
-const LANDMARKS = [
-  ['lm-flyover.webp', 'New RTPP flyover', 'Signal-free access', 'Beside the layout', ''],
-  ['lm-temple.webp', 'Rameshwaram temple', 'Ancient temple', 'About 1 km', ''],
-  ['lm-rtpp.webp', 'Rayalaseema Thermal Power Station', 'RTPP', '9 km', ''],
-  ['jsw-logo.svg', 'JSW Steel Plant', 'Steel plant', '10 km', 'jsw'],
+const INFRA = [['road', 'i.road', 'i.road.s'], ['drain', 'i.drain', ''], ['bolt', 'i.bolt', ''], ['drop', 'i.drop', '']];
+const AMEN = [['arch', 'i.arch', 'i.arch.s'], ['wall', 'i.wall', 'i.wall.s'], ['solar', 'i.solar', ''], ['tree', 'i.tree', 'i.tree.s']];
+const LANDMARKS = [   // image, name, kind, distance (text key or km), extra class
+  ['lm-flyover.webp', 'lm.fly', 'lm.fly.s', 'lm.fly.d', ''],
+  ['lm-temple.webp', 'lm.temple', 'lm.temple.s', 'lm.temple.d', ''],
+  ['lm-rtpp.webp', 'lm.rtpp', 'lm.rtpp.s', 9, ''],
+  ['jsw-logo.svg', 'lm.jsw', 'lm.jsw.s', 10, 'jsw'],
 ];
 const NEAR = [
-  ['In town', [
-    ['tree', 'nat', 'Gandhi Municipal Park', 'Park', '3.1 km'],
-    ['post', 'civ', 'Head Post Office, Proddatur', 'Post office', '3.2 km'],
-  ]],
-  ['Getting around', [
-    ['train', 'tr', 'Proddatur railway station', 'Railway station', '4.3 km'],
-    ['bus', 'tr', 'APSRTC bus station, Proddatur', 'Bus station', '5.7 km'],
-    ['plane', 'tr', 'Kadapa airport', 'Airport', '45 km'],
-  ]],
+  ['n.town', [['tree', 'nat', 'n.park', 'n.park.s', 3.1], ['post', 'civ', 'n.post', 'n.post.s', 3.2]]],
+  ['n.go', [['train', 'tr', 'n.rail', 'n.rail.s', 4.3], ['bus', 'tr', 'n.bus', 'n.bus.s', 5.7], ['plane', 'tr', 'n.air', 'n.air.s', 45]]],
 ];
+const dist = d => typeof d === 'number' ? tl('km', { n: d }) : tl(d);
 const ico = (id, cls = 'ic') => `<svg class="${cls}" width="20" height="20" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 function renderInfo() {
-  const row = ([i, t, sub]) => `<li class="tile"><span class="tv"><img src="assets/am-${i}.webp" alt="" width="120" height="84"></span><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</li>`;
+  const row = ([i, t, sub]) => `<li class="tile"><span class="tv"><img src="assets/am-${i}.webp" alt="" width="120" height="84"></span><b>${tl(t)}</b>${sub ? `<span>${tl(sub)}</span>` : ''}</li>`;
   $('#infraList').innerHTML = INFRA.map(row).join('');
   $('#amenList').innerHTML = AMEN.map(row).join('');
-  const feat = LANDMARKS.map(([img, t, sub, d, k]) => `<div class="feat${k ? ' ' + k : ''}"><span class="fv"><img src="assets/${img}" alt="" width="88" height="64"></span><span class="gt"><b>${t}</b><span>${sub}</span><em class="fd">${d}</em></span></div>`).join('');
-  $('#nearList').innerHTML = `<h2 class="lh">Landmarks</h2>${feat}` + NEAR.map(([h, items]) => `<h2 class="lh">${h}</h2><ul class="grp near">${items.map(([i, c, t, sub, d]) =>
-    `<li><span class="gi c-${c}">${ico(i)}</span><span class="gt"><b>${t}</b><span>${sub}</span></span><span class="gd">${d}</span></li>`).join('')}</ul>`).join('');
+  const feat = LANDMARKS.map(([img, t, sub, d, k]) => `<div class="feat${k ? ' ' + k : ''}"><span class="fv"><img src="assets/${img}" alt="" width="88" height="64"></span><span class="gt"><b>${tl(t)}</b><span>${tl(sub)}</span><em class="fd">${dist(d)}</em></span></div>`).join('');
+  $('#nearList').innerHTML = `<h2 class="lh">${tl('landmarks')}</h2>${feat}` + NEAR.map(([h, items]) => `<h2 class="lh">${tl(h)}</h2><ul class="grp near">${items.map(([i, c, t, sub, d]) =>
+    `<li><span class="gi c-${c}">${ico(i)}</span><span class="gt"><b>${tl(t)}</b><span>${tl(sub)}</span></span><span class="gd">${dist(d)}</span></li>`).join('')}</ul>`).join('');
 }
 let tab = 'plots';
 function setTab(t, { open = true } = {}) {
@@ -1457,7 +1576,7 @@ function initUI() {
   q.addEventListener('input', () => { S.filt.q = q.value.trim().replace(/^plot\s*/i, ''); msg(''); const ex = byNo[S.filt.q.toUpperCase()]; applyFilters(); if (ex && S.filt.q.length >= String(ex.no).length && !plots.some(p => p !== ex && p.no.startsWith(ex.no))) select(ex.no, { fly: true }); });
   q.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return; const v = S.filt.q.toUpperCase(); if (!v) return;
-    if (byNo[v]) { select(v, { fly: true }); q.blur(); } else msg(`There's no Plot ${q.value.trim()} on this plan. Check the number and try again.`);
+    if (byNo[v]) { select(v, { fly: true }); q.blur(); } else msg(tl('noPlot', { no: q.value.trim() }));
   });
   $('#list').addEventListener('click', e => { const b = e.target.closest('[data-no]'); if (b) select(b.dataset.no, { fly: true }); });
   $('#card').addEventListener('click', async e => {
@@ -1466,9 +1585,9 @@ function initUI() {
     const go = e.target.closest('[data-go]'); if (go) { simOpen = false; select(go.dataset.go, { fly: true }); return; }
     if (e.target.closest('[data-share]')) {
       const no = S.sel, url = location.origin + location.pathname + '?plot=' + encodeURIComponent(no);
-      if (navigator.share && coarse) { try { await navigator.share({ title: `Plot ${no} · Mythri Enclave`, text: `Plot ${no} at Mythri Enclave, Proddatur`, url }); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
+      if (navigator.share && coarse) { try { await navigator.share({ title: tl('shareTitle', { no }), text: tl('shareText', { no }), url }); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(url); } catch (err) { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e2) { } t.remove(); }
-      toast(`Link copied. It opens on Plot ${no}.`);
+      toast(tl('copied', { no }));
     }
   });
   document.addEventListener('keydown', e => {
@@ -1486,7 +1605,7 @@ function initUI() {
 const chipPool = new Map();
 function chips() {
   const host = $('#chips'), W = host.clientWidth, H = host.clientHeight, items = [];
-  if (S.sel) { const p = byNo[S.sel]; items.push({ id: 'sel', pr: 0, html: `<b>Plot ${p.no}</b> · ${cents(p.cents)} cents`, cls: 'chip sel', x: p.c.x, y: Y_PLOT + LIFT + 1.2, z: p.c.y }); }
+  if (S.sel) { const p = byNo[S.sel]; items.push({ id: 'sel', pr: 0, html: `<b>${tl('plot', { no: p.no })}</b> · ${cnt(p.cents)}`, cls: 'chip sel', x: p.c.x, y: Y_PLOT + LIFT + 1.2, z: p.c.y }); }
   if (filtActive()) {
     const rank = { available: 1, hold: 2, sold: 3 };
     plots.filter(p => !p.dim && p.no !== S.sel).sort((a, b) => rank[a.status] - rank[b.status]).slice(0, 20)
@@ -1500,9 +1619,9 @@ function chips() {
       tmpV.set(x, 1, z).project(camera); const sx = (tmpV.x + 1) / 2 * W, sy = (1 - tmpV.y) / 2 * H, room = Math.min(sx - 80, W - 80 - sx, sy - 40, H - sy);
       if (!best || room > best.room) best = { room, x, z };
     }
-    items.push({ id: 'road', pr: 3, html: 'RTPP-Proddatur Road', cls: 'chip lm road', x: best.x, y: 1, z: best.z, below: true });
+    items.push({ id: 'road', pr: 3, html: tl('road'), cls: 'chip lm road', x: best.x, y: 1, z: best.z, below: true });
   }
-  for (const l of landmarks.slice(0, 12)) items.push({ id: 'l' + l.name, pr: 4, html: l.name, cls: 'chip lm', x: l.x, y: (l.y || 0) + 6, z: l.z });
+  for (const l of landmarks.slice(0, 12)) items.push({ id: 'l' + l.name, pr: 4, html: DICT[LANG]['env.' + l.name] || l.name, cls: 'chip lm', x: l.x, y: (l.y || 0) + 6, z: l.z });
   const placed = [], seen = new Set(), st0 = host.getBoundingClientRect();
   const vw = $('#views').getBoundingClientRect(), topCut = isDesk() ? 4 : Math.max($('#top').getBoundingClientRect().bottom, vw.height ? vw.bottom : 0) - st0.top + 4, botCut = isDesk() ? 4 : 22;
   items.sort((a, b) => a.pr - b.pr);
@@ -1547,7 +1666,7 @@ function fpsSample(now) {
       const m = [...fpsD].sort((a, b) => a - b)[fpsD.length >> 1];
       if (m > 50) {
         const desk = !matchMedia('(pointer: coarse)').matches || innerWidth >= 1024;
-        $('#fpsWho').textContent = desk ? 'This device' : 'This phone'; $('#fpsWarn').hidden = false; fpsDismissed = true;
+        $('#fpsWho').textContent = tl(desk ? 'fps.device' : 'fps.phone'); $('#fpsWarn').hidden = false; fpsDismissed = true;
       }
     }
   }
@@ -1586,7 +1705,7 @@ function planBuild() {
   const target = land ? { x: 1, y: 0 } : { x: 0, y: -1 };            // avenue runs up (phone) or right (wide screens)
   P2.rot = Math.atan2(target.y, target.x) - Math.atan2(aW.y, aW.x); P2.land = land;
   host.innerHTML = '';
-  const svg = svgEl('svg', { class: 'map', role: 'img', 'aria-label': 'Site plan of Mythri Enclave with every plot and its status' }, host);
+  const svg = svgEl('svg', { class: 'map', role: 'img', 'aria-label': tl('planAria'), 'data-i18n-aria': 'planAria' }, host);
   const g = svgEl('g', {}, svg);
   // main road outside the arch wall, carried past both corners
   const e0 = B[ei], e1 = B[(ei + 1) % B.length], ext = 70, r0 = 2.5, r1 = 10.5;
@@ -1613,18 +1732,18 @@ function planBuild() {
   const edgeV = p2r(eDir), ang = uprightDeg(edgeV);
   // road name away from the arch so the two labels never touch
   const L = Math.hypot(e1.x - e0.x, e1.y - e0.y), aT = SITE.aT;
-  const rl = svgEl('text', { class: 'rlab' }, g); rl.textContent = 'RTPP-Proddatur Road';
-  const glt = svgEl('text', { class: 'glab' }, g); glt.textContent = 'Entrance';
+  const rl = svgEl('text', { class: 'rlab', 'data-i18n': 'road' }, g); rl.textContent = tl('road');
+  const glt = svgEl('text', { class: 'glab', 'data-i18n': 'entrance' }, g); glt.textContent = tl('entrance');
   P2.lab = { e0, eDir, nOut, aT, L, ext, r0, r1, ang, rl, glt, dir: (aT + ext) > (L + ext - aT) ? -1 : 1 };
   void roadMid;
   // fixed sheet furniture
   host.insertAdjacentHTML('beforeend', `<div class="mapctl">
-      <button type="button" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
-      <button type="button" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
-      <button type="button" id="fitBtn" aria-label="Show the whole site" title="Whole site"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="zIn" aria-label="${tl('zin')}" data-i18n-aria="zin"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+      <button type="button" id="zOut" aria-label="${tl('zout')}" data-i18n-aria="zout"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+      <button type="button" id="fitBtn" aria-label="${tl('fit')}" title="${tl('fitT')}" data-i18n-aria="fit" data-i18n-title="fitT"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <div class="p2n" role="img" aria-label="North arrow"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><g id="p2north" transform="rotate(0 20 20)"><path d="M20 6 L24 20 L16 20 Z" fill="#D9402F"/><path d="M20 34 L24 20 L16 20 Z" fill="#B9B9BF"/></g><text x="20" y="3" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-weight="700" font-size="0" fill="var(--fg)" id="p2n">N</text></svg></div>
-    <div class="sheetbar"><div class="nscale"><svg id="scaleSvg" width="96" height="20" aria-hidden="true"></svg></div><div class="legend"><span><i class="a"></i>Available</span><span><i class="s"></i>Sold</span><span id="lgH"><i class="h"></i>On hold</span></div></div>`);
+    <div class="p2n" role="img" aria-label="${tl('northArrow')}" data-i18n-aria="northArrow"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><g id="p2north" transform="rotate(0 20 20)"><path d="M20 6 L24 20 L16 20 Z" fill="#D9402F"/><path d="M20 34 L24 20 L16 20 Z" fill="#B9B9BF"/></g><text x="20" y="3" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-weight="700" font-size="0" fill="var(--fg)" id="p2n">N</text></svg></div>
+    <div class="sheetbar"><div class="nscale"><svg id="scaleSvg" width="96" height="20" aria-hidden="true"></svg></div><div class="legend"><span><i class="a"></i><b data-i18n="c.available">${tl('c.available')}</b></span><span><i class="s"></i><b data-i18n="c.sold">${tl('c.sold')}</b></span><span id="lgH"><i class="h"></i><b data-i18n="c.hold">${tl('c.hold')}</b></span></div></div>`);
   const zoomBy = k => { const v = P2.vb, fw = P2.fit.w, nw = clamp(v.w * k, fw / 9, fw * 1.25), nh = nw * v.h / v.w, cx = v.x + v.w / 2, cy = v.y + v.h / 2; planAnimate({ x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh }, 300); };
   $('#zIn').addEventListener('click', () => zoomBy(1 / 1.6)); $('#zOut').addEventListener('click', () => zoomBy(1.6));
   const nv = p2r({ x: 0, y: -1 }), nd = Math.atan2(nv.x, -nv.y) * 180 / Math.PI;
@@ -1670,9 +1789,10 @@ function planLabels(mpp) {
   const at = (t, d) => p2r({ x: B.e0.x + B.eDir.x * t + B.nOut.x * d, y: B.e0.y + B.eDir.y * t + B.nOut.y * d });
   const put = (el, t, d, fs) => { const q = at(t, d); el.setAttribute('x', q.x.toFixed(2)); el.setAttribute('y', q.y.toFixed(2)); el.setAttribute('font-size', fs.toFixed(2)); el.setAttribute('transform', `rotate(${B.ang.toFixed(2)} ${q.x.toFixed(2)} ${q.y.toFixed(2)})`); };
   const band = B.r1 - B.r0, fsR = Math.max(3.1, 12 * mpp), fsG = Math.max(3.4, 12.5 * mpp);
-  const fits = fsR * 1.05 <= band, dR = fits ? (B.r0 + B.r1) / 2 : B.r1 + 1.5 + fsR * .62;
+  const te = LANG === 'te', hk = te ? .95 : .62;                                     // Telugu glyphs stand taller (vowel signs above and below)
+  const fits = fsR * (te ? 1.5 : 1.05) <= band, dR = fits ? (B.r0 + B.r1) / 2 : B.r1 + 1.5 + fsR * hk;
   put(B.rl, B.L / 2, dR, fsR);                                                         // road name: centred on the venue frontage
-  put(B.glt, B.aT, (fits ? B.r1 : dR + fsR * .5) + 1.5 + fsG * .62, fsG);             // entrance: further out, never on top of the road name
+  put(B.glt, B.aT, (fits ? B.r1 : dR + fsR * (te ? .8 : .5)) + 1.5 + fsG * hk, fsG);  // entrance: further out, never on top of the road name
 }
 function planAnimate(to, dur = 520) {
   if (reduced || !P2.vb) { P2.vb = to; planApply(); return; }
@@ -1737,7 +1857,7 @@ function planInput(host) {
   };
   host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
   host.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(P2.anim); zoomAt(e.clientX, e.clientY, Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0016))); hint(); }, { passive: false });
-  host.addEventListener('pointerover', e => { const t = e.target.closest('[data-no]'); if (!t || ptrs.size || coarse) return; const p = byNo[t.dataset.no], tp = $('#tip'); tp.textContent = `Plot ${p.no} · ${cents(p.cents)} cents · ${STATUS_LABEL[p.status]}`; tp.style.opacity = 1; });
+  host.addEventListener('pointerover', e => { const t = e.target.closest('[data-no]'); if (!t || ptrs.size || coarse) return; const p = byNo[t.dataset.no], tp = $('#tip'); tp.textContent = `${tl('plot', { no: p.no })} · ${cnt(p.cents)} · ${stLabel(p.status)}`; tp.style.opacity = 1; });
   host.addEventListener('pointermove', e => { if (coarse) return; const tp = $('#tip'); if (!e.target.closest('[data-no]')) { tp.style.opacity = 0; return; } const r = $('#stage').getBoundingClientRect(); tp.style.left = (e.clientX - r.left + 14) + 'px'; tp.style.top = (e.clientY - r.top + 14) + 'px'; });
   host.addEventListener('pointerleave', () => { $('#tip').style.opacity = 0; });
   new ResizeObserver(() => {
@@ -1771,4 +1891,6 @@ function setMode(m) {
 // debug/QA hook (read-only)
 window.__mythri = { get state() { return { sel: S.sel, pal: pal?.id, mode: pal?.mode, liveOk: S.liveOk, view: currentView, tour: !!tour, plots: plots.length }; }, select: no => select(no, { fly: true }), statusOf: no => byNo[no]?.status, info: () => renderer.info.render, site: () => ({ A: SITE.A, aW: SITE.aW, nOut: SITE.nOut, glb: SITEGLB ? SITEGLB.matched : 0, glbOn: !!S.glb, cam: camera.position.toArray().map(v => +v.toFixed(1)), fov: camera.fov }) };
 
+applyStatic();
+document.getElementById('lang').addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
 boot().catch(err => { console.error(err); showNoGL(); });
