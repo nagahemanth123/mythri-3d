@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mythri Enclave · Live plot model · Prudhvi Raj Infra Developers</title>
 <meta name="description" content="Walk the Mythri Enclave layout in 3D: every plot, live status, facing and size. Rameshwaram, Proddatur. Prudhvi Raj Infra Developers.">
-<meta name="theme-color" content="#F7F5F0">
+<meta name="theme-color" content="#F2EFE8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css?v=20261210a">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script type="importmap">
 { "imports": {
@@ -30,29 +30,33 @@
   <canvas id="c" tabindex="0" aria-describedby="a11y-hint"></canvas>
   <img id="still" alt="" aria-hidden="true" decoding="async" hidden>
   <div id="chips" aria-hidden="true"></div>
+  <div id="plan" hidden></div>
   <div id="tip" aria-hidden="true"></div>
   <p id="a11y-hint" class="sr">Drag to turn the model, pinch or scroll to zoom. Use the plot list to pick a plot by keyboard.</p>
 </div>
 
 <header id="brand">
-  <div class="mono-mark" aria-hidden="true"><span>PRID</span></div>
+  <img class="mark" src="assets/prid-mark.png" alt="Prudhvi Raj Infra Developers" width="240" height="208">
   <div class="brand-text">
-    <p class="dev">Prudhvi Raj Infra Developers</p>
     <h1>Mythri Enclave</h1>
-    <p class="loc"><span>Rameshwaram, Proddatur</span><span class="live" id="live">Live plan · checking</span></p>
+    <p class="loc"><span>Rameshwaram, Proddatur</span><span class="by">Prudhvi Raj Infra Developers</span></p>
   </div>
+  <span class="live" id="live">Live</span>
 </header>
 
+<nav id="modebar" aria-label="Choose a view">
+  <div class="seg" role="tablist">
+    <button type="button" role="tab" data-m="3d" aria-selected="true"><b>3D</b> Model</button>
+    <button type="button" role="tab" data-m="plan" aria-selected="false">Site Plan</button>
+  </div>
+</nav>
 <nav id="views" aria-label="Camera views">
   <div class="railwrap" id="railwrap"><div class="rail">
     <button type="button" data-view="overview" aria-pressed="true">Overview</button>
-    <button type="button" data-view="plan">Plan</button>
-    <button type="button" data-view="arch">Arch</button>
-    <button type="button" data-view="avenue">Avenue</button>
-    <button type="button" data-view="plot">Your plot</button>
-    <button type="button" data-view="tour">Arrival tour</button>
-  </div><span class="railcue" aria-hidden="true">›</span></div>
-  <button type="button" id="sceneBtn" class="scene-btn" aria-expanded="false" aria-controls="scene">Scene</button>
+    <button type="button" data-view="arch">Entrance</button>
+    <button type="button" data-view="tour">Tour</button>
+  </div><span class="railcue" aria-hidden="true"></span></div>
+  <button type="button" id="sceneBtn" class="scene-btn" aria-expanded="false" aria-controls="scene" hidden>Scene</button>
 </nav>
 
 <div id="compass" role="img" aria-label="Compass">
@@ -78,9 +82,9 @@
   </section>
 
   <section class="find" id="find">
-    <label for="q" class="lab">Find my plot</label>
+    <label for="q" class="lab">Find a plot</label>
     <div class="qrow">
-      <input id="q" type="search" inputmode="text" autocomplete="off" placeholder="Plot number, e.g. 45" aria-describedby="qmsg">
+      <input id="q" type="search" inputmode="text" autocomplete="off" placeholder="Plot number" aria-describedby="qmsg">
       <button type="button" id="filtBtn" class="txtbtn" aria-expanded="false" aria-controls="filters">Filters</button>
     </div>
     <p id="qmsg" class="qmsg" aria-live="polite"></p>
@@ -113,17 +117,16 @@
   <section id="card" class="card" hidden aria-live="polite"></section>
 
   <section class="listwrap" id="listwrap">
-    <h2 class="lab">Choose your plot</h2>
+    <h2 class="lab">All plots</h2>
     <ol id="list" class="list"></ol>
   </section>
 
   <footer class="pfoot">
     <p class="promise">We build it first. Then we sell it. Walk the roads, check the drainage before you decide.</p>
-    <p class="amen">CC Roads · Underground Drainage · Electricity · Water Supply · Compound Wall · Solar Fencing · Avenue Plantation · Grand Entrance Arch</p>
-    <div class="approvals">Approval details · to be added</div>
+    <ul class="amen"><li>CC roads</li><li>Underground drainage</li><li>Electricity</li><li>Water supply</li><li>Compound wall</li><li>Solar fencing</li><li>Avenue plantation</li><li>Entrance arch</li></ul>
     <p class="contacts">Vinod Reddy · <a href="tel:+916363626204">63 63 62 62 04</a><br>Vishal Reddy · <a href="tel:+919093393939">90 93 39 39 39</a></p>
     <p class="note">Plot status shown is indicative. Please confirm with our team. Price on request.</p>
-    <p class="note"><a id="plan2d" href="https://work.busyfox.in/mythri-options/options/1-survey-sheet/">Open the 2D plan</a> <span id="osm" class="osm"></span></p>
+    <p class="note"><span id="osm" class="osm"></span></p><a id="plan2d" hidden></a>
   </footer>
 </aside>
 
@@ -144,14 +147,12 @@
 
 <div id="tourcap" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="fpsWarn" class="fpswarn" hidden><span id="fpsWho">This device</span> is struggling with the 3D model. <a id="fpsLink" href="https://work.busyfox.in/mythri-options/options/1-survey-sheet/">Open the 2D plan</a> <button type="button" id="fpsX" aria-label="Dismiss">Keep 3D</button></div>
+<div id="fpsWarn" class="fpswarn" hidden><span id="fpsWho">This device</span> is struggling with the 3D model. <a id="fpsLink" href="?view=plan">Open the site plan</a> <button type="button" id="fpsX" aria-label="Dismiss">Keep 3D</button></div>
 
 <div id="loader" role="status" aria-live="polite">
   <img class="ld-photo" src="assets/hero-establishing.jpg" alt="" aria-hidden="true" decoding="async" fetchpriority="high" onload="this.parentNode.classList.add('has-photo')">
   <div class="ld-in">
-    <div class="mono-mark big" aria-hidden="true"><span>PRID</span></div>
-    <p class="dev">Prudhvi Raj Infra Developers</p>
-    <div class="ld-rule"></div>
+    <img class="ld-logo" src="assets/prid-lockup.png" alt="Prudhvi Raj Infra Developers" width="474" height="520">
     <p class="ld-name">Mythri Enclave</p>
     <p class="ld-loc">Rameshwaram, Proddatur</p>
     <div class="bar"><i id="bar"></i></div>
@@ -161,14 +162,13 @@
 
 <div id="nogl" class="nogl" hidden>
   <div class="ld-in">
-    <div class="mono-mark big" aria-hidden="true"><span>PRID</span></div>
-    <p class="dev">Prudhvi Raj Infra Developers</p>
+    <img class="ld-logo" src="assets/prid-lockup.png" alt="Prudhvi Raj Infra Developers" width="474" height="520">
     <p class="ld-name">Mythri Enclave</p>
     <p class="ld-loc">This device can't show the 3D model.</p>
     <a class="solid" id="noglLink" href="https://work.busyfox.in/mythri-options/options/1-survey-sheet/">Open the 2D plan</a>
   </div>
 </div>
 
-<script type="module" src="./app.js?v=20261209c"></script>
+<script type="module" src="./app.js?v=20261210a"></script>
 </body>
 </html>

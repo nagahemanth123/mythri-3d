@@ -175,7 +175,7 @@ function makeTextures() {
 const GLYPHS = '0123456789A';
 function glyphAtlas() {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.font = '600 100px Cinzel, "Times New Roman", serif'; g.textBaseline = 'alphabetic';
+  g.fillStyle = '#fff'; g.font = '600 100px "Anek Latin", system-ui, sans-serif'; g.textBaseline = 'alphabetic';
   const adv = {};
   [...GLYPHS].forEach((ch, i) => { g.fillText(ch, i * 128 + 6, 99); adv[ch] = (g.measureText(ch).width + 7) / 128; });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -219,7 +219,7 @@ async function boot() {
   progress(.08, 'Preparing the model');
   const glbP = GLB_URL ? fetchGLB(GLB_URL) : Promise.resolve(null);
   const heroP = fetch('./assets/hero-cameras.json').then(r => r.ok ? r.json() : null).catch(() => null);
-  const fontP = Promise.race([Promise.all([document.fonts.load('600 100px Cinzel'), document.fonts.load('500 20px "Cormorant Garamond"')]), new Promise(r => setTimeout(r, 2500))]);
+  const fontP = Promise.race([Promise.all([document.fonts.load('600 100px "Anek Latin"'), document.fonts.load('500 14px "Anek Latin"')]), new Promise(r => setTimeout(r, 2500))]);
   const dataP = Promise.all([fetch('../data/mythri.json').then(r => r.json()), fetch('../data/facing.json').then(r => r.json())]);
   const liveP = loadLive();
   const [M, FACE] = await dataP; progress(.35, 'Reading the layout');
@@ -253,6 +253,7 @@ async function boot() {
   if (deep) { const no = byNo[deep.toUpperCase()] ? deep.toUpperCase() : deep; if (byNo[no]) setTimeout(() => select(no, { fly: true, dur: est ? 2600 : 950 }), hold); else { msg(`There's no Plot ${deep} on this plan. Check the number and try again.`); if (est) setTimeout(() => flyTo(viewPose('overview'), 2600), hold); } }
   else if (qs.get('view') === 'arrival') setTimeout(startTour, hold + 200);
   else if (est) setTimeout(() => { if (!tween && !tour && !S.sel) flyTo(viewPose('overview'), 2800); }, hold);
+  if (qs.get('view') === 'plan') setMode('plan');
   setInterval(loadLive, 10000);
   requestAnimationFrame(loop);
   if (HERO && HERO.avenue) setTimeout(() => { new Image().src = './assets/' + HERO.avenue.file; }, 2500);
@@ -279,7 +280,7 @@ async function loadLive() {
 function liveLine() {
   const el = $('#live'); if (!el || !S.liveAt) return;
   const t = S.liveAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
-  el.textContent = S.liveOk ? `Live plan · checked ${t}` : 'Showing the last saved plan';
+  el.textContent = S.liveOk ? (isDesk() ? `Live status · ${t}` : 'Live') : 'Last saved';
   el.classList.toggle('stale', !S.liveOk);
   let fm = $('#feedmsg');
   if (!S.liveOk) { if (!fm) { fm = document.createElement('p'); fm.id = 'feedmsg'; fm.className = 'qmsg'; fm.style.cssText = 'padding:0 16px 6px;color:var(--muted)'; $('.counts').after(fm); } fm.innerHTML = `Showing the last saved plan. Ask us on <a href="${waLink(MSG.gen)}" target="_blank" rel="noopener">WhatsApp</a> for the latest status.`; }
@@ -695,6 +696,7 @@ function targets(p) {
 }
 let fade = null;
 function recolour(instant) {
+  planPaint();
   const from = plots.map(p => ({ wash: p.cWash.clone(), ink: p.cInk.clone(), text: p.cText.clone(), glb: p.cGlb.clone(), fill: p.fill, desat: p.desat, hatch: p.hatch })), to = plots.map(targets);
   if (instant || reduced) { plots.forEach((p, i) => { p.cWash.copy(to[i].wash); p.cInk.copy(to[i].ink); p.cText.copy(to[i].text); p.cGlb.copy(to[i].glb); p.fill = to[i].fill; p.desat = to[i].desat; p.hatch = to[i].hatch; }); writeColors(); req(); return; }
   fade = { t0: performance.now(), from, to };
@@ -795,7 +797,7 @@ function archLettering() {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 190; const g = c.getContext('2d');
   g.fillStyle = pal.archAccent; g.fillRect(0, 0, 2048, 190);
   g.strokeStyle = pal.metal; g.lineWidth = 3; g.strokeRect(10, 10, 2028, 170);
-  g.fillStyle = pal.id === 'royal' ? '#E2C27A' : '#D8B66C'; g.font = '600 96px Cinzel, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = pal.id === 'royal' ? '#E2C27A' : '#D8B66C'; g.font = '600 96px "Anek Latin", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   if ('letterSpacing' in g) g.letterSpacing = '22px';
   g.fillText('MYTHRI ENCLAVE', 1024, 100);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso;
@@ -807,10 +809,7 @@ let pmrem, envRT;
 function applyPalette(first) {
   const P = pal, root = document.documentElement.style, body = document.body;
   body.dataset.palette = P.id;
-  for (const [k, v] of Object.entries(P.ui)) root.setProperty('--' + k, v);
-  root.setProperty('--av', P.plot.available); root.setProperty('--ho', P.plot.hold); root.setProperty('--so', P.plot.sold);
-  $('meta[name=theme-color]').content = P.ui.bg;
-  const enq = $('#enquire'); enq.style.background = P.id === 'royal' ? '#C9A04A' : '#3B1E4E'; enq.style.color = P.id === 'royal' ? '#1E0D29' : '#F4ECDD';
+  void root; // UI colours are fixed by style.css (one showcase look); palettes only drive the 3D scene.
   // sky, fog, background
   MAT.sky.uniforms.top.value.set(P.sky.top); MAT.sky.uniforms.horizon.value.set(P.sky.horizon); MAT.sky.uniforms.bottom.value.set(P.fog.color);
   scene.fog.color.set(P.fog.color); scene.fog.near = P.fog.near; scene.fog.far = P.fog.far;
@@ -881,7 +880,7 @@ async function loadEnvironment() {
 }
 function addEnvViews() {
   const rail = $('.rail');
-  if (!rail.querySelector('[data-view=area]')) rail.querySelector('[data-view=tour]').insertAdjacentHTML('beforebegin', '<button type="button" data-view="area">Neighbourhood</button>');
+  if (!rail.querySelector('[data-view=area]')) rail.querySelector('[data-view=tour]').insertAdjacentHTML('beforebegin', '<button type="button" data-view="area">Nearby</button>');
   railCue();
 }
 /* ================= baked site model (GLB) =================
@@ -1229,6 +1228,7 @@ function select(no, { fly = 'ifhidden', dur = 950 } = {}) {
   const prev = S.sel ? byNo[S.sel] : null; S.sel = no;
   liftAnim = { t0: performance.now(), from: plots.map(q => q.lift), to: plots.map(q => q === p ? LIFT : 0) };
   $('#panel').classList.remove('peek'); ribbon(p); renderCard(); updateEnquire(); renderList(); setParam('plot', no);
+  if (isPlan()) { P2.pending = true; planPaint(); requestAnimationFrame(() => planFocus(p, fly === true)); req(); return; }
   if (fly === true) treesFor('plot'); else treesFor(null);
   requestAnimationFrame(() => {
     if (fly === true) { currentView = 'plot'; $$('.rail button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === 'plot'))); flyTo(plotPose(p), dur); }
@@ -1238,7 +1238,7 @@ function select(no, { fly = 'ifhidden', dur = 950 } = {}) {
 }
 function deselect() {
   if (!S.sel) return; S.sel = null; liftAnim = { t0: performance.now(), from: plots.map(q => q.lift), to: plots.map(() => 0) };
-  OBJ.ribbon.visible = false; renderCard(); updateEnquire(); renderList(); setParam('plot', null); treesFor(null); req();
+  OBJ.ribbon.visible = false; renderCard(); updateEnquire(); renderList(); setParam('plot', null); treesFor(null); planPaint(); req();
 }
 function onScreen(p) {
   const v = new THREE.Vector3(p.c.x, Y_PLOT, p.c.y).project(camera); let yMin = -.85;
@@ -1310,7 +1310,7 @@ function discSVG(p) {
   const s = suns.day, r = Math.PI / 180, sx = 32 + Math.sin(s.az * r) * 26, sy = 32 - Math.cos(s.az * r) * 26;
   const arrow = p.facing === 'check' ? '' : `<g transform="rotate(${p.bearing.toFixed(1)} 32 32)"><line x1="32" y1="32" x2="32" y2="12" stroke="var(--fg)" stroke-width="1.4"/><path d="M32 8 L35.5 14 L28.5 14 Z" fill="var(--fg)"/><line x1="24" y1="7" x2="40" y2="7" stroke="var(--gold)" stroke-width="2"/></g>`;
   return `<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--fg)" stroke-opacity=".3"/>
-    <text x="32" y="4.6" text-anchor="middle" font-family="Cinzel" font-weight="600" font-size="6.5" fill="var(--fg)">N</text>
+    <text x="32" y="4.6" text-anchor="middle" font-family="Anek Latin" font-weight="700" font-size="7" fill="var(--fg)">N</text>
     <line x1="32" y1="6" x2="32" y2="10" stroke="var(--fg)" stroke-width="1"/>${arrow}
     <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.2" fill="var(--gold)"/><circle cx="32" cy="32" r="1.6" fill="var(--fg)"/></svg>`;
 }
@@ -1347,7 +1347,7 @@ function updateEnquire() {
 function openSheet(on) { const p = $('#panel'); if (isDesk()) return; p.classList.toggle('open', on); $('#grab').setAttribute('aria-expanded', String(on)); }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
 function msg(t) { $('#qmsg').textContent = t; }
-function setParam(k, v) { const u = new URL(location.href); if (v == null) u.searchParams.delete(k); else u.searchParams.set(k, v); history.replaceState(null, '', u); const pl = u.searchParams.get('plot'); $('#plan2d').href = PLAN2D + (pl ? '?plot=' + encodeURIComponent(pl) : ''); $('#fpsLink').href = $('#plan2d').href; }
+function setParam(k, v) { const u = new URL(location.href); if (v == null) u.searchParams.delete(k); else u.searchParams.set(k, v); history.replaceState(null, '', u); }
 function railCue() { const r = $('.rail'), w = $('#railwrap'); if (r && w) w.classList.toggle('more', r.scrollLeft + r.clientWidth < r.scrollWidth - 6); }
 function initUI() {
   $('.rail').addEventListener('scroll', railCue, { passive: true }); addEventListener('resize', railCue); setTimeout(railCue, 0);
@@ -1390,6 +1390,8 @@ function initUI() {
     if (e.key === 'Escape') { if (tour) endTour(); else if (!$('#scene').hidden) { $('#scene').hidden = true; $('#sceneBtn').setAttribute('aria-expanded', 'false'); } else if (S.sel) deselect(); else openSheet(false); }
   });
   $('#fpsX').addEventListener('click', () => { $('#fpsWarn').hidden = true; fpsDismissed = true; });
+  $('#fpsLink').addEventListener('click', e => { e.preventDefault(); $('#fpsWarn').hidden = true; fpsDismissed = true; setMode('plan'); });
+  $('#modebar').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); });
   addEventListener('resize', () => { updateEnquire(); });
   counts(); optCounts(); renderList(); updateEnquire(); liveLine(); setParam('plot', qs.get('plot'));
 }
@@ -1467,6 +1469,195 @@ function loop(now) {
     needs = false; frame(); renderNow();
     if (active) fpsSample(now); else lastActive = 0;
   } else lastActive = 0;
+}
+
+/* ================= 2D site plan (same data, same selection) =================
+   Drawn from the traced layout in world metres. Turned so the entrance sits at the bottom (portrait)
+   or on the left (landscape); the north arrow shows the true north. Tap a plot, drag to move, pinch or scroll to zoom. */
+const P2 = { built: false, rot: 0, land: null, vb: null, fit: null, pl: [], tx: [], anim: null, pending: false, touched: false };
+const SVGNS = 'http://www.w3.org/2000/svg';
+const isPlan = () => document.body.classList.contains('m-plan');
+const p2r = q => { const c = Math.cos(P2.rot), s = Math.sin(P2.rot); return { x: q.x * c - q.y * s, y: q.x * s + q.y * c }; };
+const p2d = P => 'M' + P.map(q => { const r = p2r(q); return r.x.toFixed(2) + ' ' + r.y.toFixed(2); }).join('L') + 'Z';
+const svgEl = (tag, at, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
+function uprightDeg(v) { let a = Math.atan2(v.y, v.x) * 180 / Math.PI; if (a > 90) a -= 180; if (a < -90) a += 180; return a; }
+
+function planBuild() {
+  const host = $('#plan'), box = host.getBoundingClientRect();
+  const land = box.width > box.height * 1.05;
+  const { B, A, aW, nOut, eDir, ei } = SITE;
+  const target = land ? { x: 1, y: 0 } : { x: 0, y: -1 };            // avenue runs up (phone) or right (wide screens)
+  P2.rot = Math.atan2(target.y, target.x) - Math.atan2(aW.y, aW.x); P2.land = land;
+  host.innerHTML = '';
+  const svg = svgEl('svg', { class: 'map', role: 'img', 'aria-label': 'Site plan of Mythri Enclave with every plot and its status' }, host);
+  const g = svgEl('g', {}, svg);
+  // main road outside the arch wall, carried past both corners
+  const e0 = B[ei], e1 = B[(ei + 1) % B.length], ext = 70, r0 = 2.5, r1 = 10.5;
+  const a0 = { x: e0.x - eDir.x * ext, y: e0.y - eDir.y * ext }, a1 = { x: e1.x + eDir.x * ext, y: e1.y + eDir.y * ext };
+  const off = (p, d) => ({ x: p.x + nOut.x * d, y: p.y + nOut.y * d });
+  svgEl('path', { class: 'road', d: p2d([off(a0, r0), off(a1, r0), off(a1, r1), off(a0, r1)]) }, g);
+  svgEl('path', { class: 'roadedge', d: p2d([off(a0, r0), off(a1, r0)]).replace('Z', '') }, g);
+  svgEl('path', { class: 'roadedge', d: p2d([off(a0, r1), off(a1, r1)]).replace('Z', '') }, g);
+  svgEl('path', { class: 'cl', d: p2d([off(a0, (r0 + r1) / 2), off(a1, (r0 + r1) / 2)]).replace('Z', '') }, g);
+  // site (the internal roads are the site ground between plots) + compound wall
+  svgEl('path', { class: 'site', d: p2d(B) }, g);
+  // plots
+  P2.pl = []; P2.tx = [];
+  for (const p of plots) {
+    const path = svgEl('path', { class: 'pl', d: p2d(p.poly), 'data-no': p.no }, g);
+    const c = p2r(p.c), fs = clamp(Math.sqrt(Math.abs(area(p.poly))) * .34, 2.4, 4.4);
+    const t = svgEl('text', { class: 'pn', x: c.x.toFixed(2), y: c.y.toFixed(2), 'font-size': fs.toFixed(2) }, g); t.textContent = p.no;
+    P2.pl[p.i] = path; P2.tx[p.i] = t;
+  }
+  // entrance arch on the wall line + labels
+  const gw = 13.5 / 2, ga = { x: A.x - eDir.x * gw, y: A.y - eDir.y * gw }, gb = { x: A.x + eDir.x * gw, y: A.y + eDir.y * gw };
+  svgEl('path', { class: 'gate', d: p2d([off(ga, -1.4), off(gb, -1.4), off(gb, 2.2), off(ga, 2.2)]) }, g);
+  const roadMid = p2r(off({ x: (e0.x + e1.x) / 2 + eDir.x * 0, y: (e0.y + e1.y) / 2 }, (r0 + r1) / 2));
+  const edgeV = p2r(eDir), ang = uprightDeg(edgeV);
+  // road name away from the arch so the two labels never touch
+  const L = Math.hypot(e1.x - e0.x, e1.y - e0.y), aT = SITE.aT;
+  const rl = svgEl('text', { class: 'rlab' }, g); rl.textContent = 'RTPP – PRODDATUR ROAD';
+  const glt = svgEl('text', { class: 'glab' }, g); glt.textContent = 'ENTRANCE';
+  P2.lab = { e0, eDir, nOut, aT, L, ext, r0, r1, ang, rl, glt, dir: (aT + ext) > (L + ext - aT) ? -1 : 1 };
+  void roadMid;
+  // fixed sheet furniture
+  host.insertAdjacentHTML('beforeend', `<button type="button" class="fitbtn" id="fitBtn">Whole site</button>
+    <p class="plan-hint" id="planHint">Tap a plot · pinch to zoom</p>
+    <div class="sheetbar"><div class="legend"><span><i class="a"></i>Available</span><span><i class="s"></i>Sold</span><span id="lgH"><i class="h"></i>On hold</span></div>
+    <div class="nscale"><svg id="scaleSvg" width="96" height="22" aria-hidden="true"></svg>
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-label="North arrow"><circle cx="20" cy="20" r="11.5" fill="none" stroke="var(--fg)" stroke-opacity=".35" stroke-width=".8"/><g id="p2north" transform="rotate(0 20 20)"><path d="M20 9 L24.5 27 L20 23.5 L15.5 27 Z" fill="var(--fg)"/><path d="M20 9 L20 23.5 L15.5 27 Z" fill="var(--bg)" stroke="var(--fg)" stroke-width=".8"/></g><text x="20" y="6" text-anchor="middle" dominant-baseline="central" font-family="Anek Latin" font-weight="700" font-size="8" fill="var(--fg)" id="p2n">N</text></svg></div></div>`);
+  const nv = p2r({ x: 0, y: -1 }), nd = Math.atan2(nv.x, -nv.y) * 180 / Math.PI;
+  $('#p2north').setAttribute('transform', `rotate(${nd.toFixed(1)} 20 20)`);
+  const nr = 15.5, nx = 20 + Math.sin(nd * Math.PI / 180) * nr, ny = 20 - Math.cos(nd * Math.PI / 180) * nr;
+  $('#p2n').setAttribute('x', nx.toFixed(1)); $('#p2n').setAttribute('y', ny.toFixed(1));
+  $('#fitBtn').addEventListener('click', () => planFit(false));
+  // bounds for "whole site"
+  const pts = [...B, off(a0, r1), off(a1, r1), off(A, r1 + 9)].map(p2r);
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  P2.bounds = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  P2.svg = svg; P2.built = true;
+  planInput(host);
+  planPaint();
+}
+function planAspect() { const r = $('#plan').getBoundingClientRect(); return { w: r.width || 1, h: r.height || 1, r }; }
+function planFitBox() {
+  const { w, h } = planAspect(), b = P2.bounds, padX = 14, padTop = 54, padBot = 58;
+  const kx = (b.x1 - b.x0) / Math.max(40, w - padX * 2), ky = (b.y1 - b.y0) / Math.max(40, h - padTop - padBot), k = Math.max(kx, ky);
+  const vw = w * k, vh = h * k, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2 + (padBot - padTop) / 2 * k;
+  return { x: cx - vw / 2, y: cy - vh / 2, w: vw, h: vh };
+}
+function planApply() {
+  const v = P2.vb; P2.svg.setAttribute('viewBox', `${v.x.toFixed(3)} ${v.y.toFixed(3)} ${v.w.toFixed(3)} ${v.h.toFixed(3)}`);
+  // scale bar: a round length 50–110 px long
+  const { w } = planAspect(), mpp = v.w / w; let len = 5;
+  for (const L of [5, 10, 20, 25, 50, 100, 200]) { if (L / mpp >= 50) { len = L; break; } len = L; }
+  planLabels(mpp);
+  const px = len / mpp, s = $('#scaleSvg'); if (!s) return;
+  const W2 = Math.ceil(px) + 6; s.setAttribute('width', W2);
+  s.innerHTML = `<rect x="3" y="12" width="${(px / 2).toFixed(1)}" height="4" fill="var(--fg)"/><rect x="${(3 + px / 2).toFixed(1)}" y="12" width="${(px / 2).toFixed(1)}" height="4" fill="none" stroke="var(--fg)" stroke-width="1"/>
+    <text x="3" y="8" font-family="Anek Latin" font-size="9" fill="var(--fg)">0</text><text x="${(3 + px).toFixed(1)}" y="8" font-family="Anek Latin" font-size="9" text-anchor="end" fill="var(--fg)">${len} m</text>`;
+}
+function planLabels(mpp) {
+  const B = P2.lab; if (!B) return;
+  const at = (t, d) => p2r({ x: B.e0.x + B.eDir.x * t + B.nOut.x * d, y: B.e0.y + B.eDir.y * t + B.nOut.y * d });
+  const put = (el, t, d, fs) => { const q = at(t, d); el.setAttribute('x', q.x.toFixed(2)); el.setAttribute('y', q.y.toFixed(2)); el.setAttribute('font-size', fs.toFixed(2)); el.setAttribute('transform', `rotate(${B.ang.toFixed(2)} ${q.x.toFixed(2)} ${q.y.toFixed(2)})`); };
+  const band = B.r1 - B.r0, fsR = Math.max(3.1, 10 * mpp), fsG = Math.max(3.4, 11 * mpp);
+  put(B.glt, B.aT, B.r1 + 1.5 + fsG * .62, fsG);                                   // entrance: just outside the road, at the arch
+  const len = 21 * .66 * fsR, tC = B.aT + B.dir * (12 + 8 * fsG * .5 + len / 2);     // road name: along the road, clear of the entrance label
+  put(B.rl, tC, fsR * 1.05 <= band ? (B.r0 + B.r1) / 2 : B.r1 + 1.5 + fsR * .62, fsR);
+}
+function planAnimate(to, dur = 520) {
+  if (reduced || !P2.vb) { P2.vb = to; planApply(); return; }
+  const from = { ...P2.vb }, t0 = performance.now();
+  cancelAnimationFrame(P2.anim);
+  const step = now => { const k = ease(clamp((now - t0) / dur, 0, 1)); P2.vb = { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, w: from.w + (to.w - from.w) * k, h: from.h + (to.h - from.h) * k }; planApply(); if (k < 1) P2.anim = requestAnimationFrame(step); };
+  P2.anim = requestAnimationFrame(step);
+}
+function planFit(instant) { P2.fit = planFitBox(); if (instant || !P2.vb) { P2.vb = { ...P2.fit }; planApply(); } else planAnimate(P2.fit); }
+// bring a plot into the part of the plan the plot card does not cover
+function planFocus(p, zoom) {
+  if (!P2.built || !p) return;
+  const { w, h, r } = planAspect(), v = P2.vb, c = p2r(p.c);
+  const pan = $('#panel').getBoundingClientRect(), visBot = isDesk() ? r.bottom - 56 : Math.min(r.bottom - 56, pan.top - 12), visTop = r.top + 50;
+  const vh = Math.max(80, visBot - visTop), cyPx = visTop - r.top + vh / 2;
+  let nw = v.w; if (zoom) nw = Math.min(v.w, P2.fit.w / 2.4);
+  const nh = nw * h / w;
+  const sx = r.left + (c.x - v.x) / v.w * w, sy = r.top + (c.y - v.y) / v.h * h;
+  if (!zoom && sx > r.left + 30 && sx < r.right - 30 && sy > visTop + 10 && sy < visBot - 10) return;   // already in view
+  planAnimate({ x: c.x - nw / 2, y: c.y - cyPx / h * nh, w: nw, h: nh }, 650);
+}
+function planPaint() {
+  if (!P2.built) return;
+  for (const p of plots) {
+    const cls = `${p.status}${p.dim ? ' dim' : ''}${p.no === S.sel ? ' on' : ''}`;
+    P2.pl[p.i].setAttribute('class', 'pl ' + cls); P2.tx[p.i].setAttribute('class', 'pn ' + cls);
+  }
+  const lh = $('#lgH'); if (lh) lh.hidden = !plots.some(p => p.status === 'hold');
+}
+function planInput(host) {
+  const ptrs = new Map(); let downNo = null, moved = 0, last = null;
+  const world = (cx, cy) => { const { w, h, r } = planAspect(), v = P2.vb; return { x: v.x + (cx - r.left) / w * v.w, y: v.y + (cy - r.top) / h * v.h }; };
+  const zoomAt = (cx, cy, k) => {
+    const { w, h, r } = planAspect(), v = P2.vb, fw = P2.fit.w;
+    const nw = clamp(v.w * k, fw / 9, fw * 1.25), nh = nw * h / w, wp = world(cx, cy);
+    P2.vb = { x: wp.x - (cx - r.left) / w * nw, y: wp.y - (cy - r.top) / h * nh, w: nw, h: nh }; planApply();
+  };
+  const hint = () => { if (!P2.touched) { P2.touched = true; const e = $('#planHint'); if (e) e.hidden = true; } };
+  host.addEventListener('pointerdown', e => {
+    if (e.target.closest('button,.sheetbar')) return;
+    cancelAnimationFrame(P2.anim);
+    host.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) { const t = e.target.closest('[data-no]'); downNo = t ? t.dataset.no : null; moved = 0; }
+    else downNo = null;
+    last = null;
+  });
+  host.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) {
+      const dx = e.clientX - prev.x, dy = e.clientY - prev.y; moved += Math.abs(dx) + Math.abs(dy);
+      if (moved > 6) { host.classList.add('drag'); const { w, h } = planAspect(); P2.vb.x -= dx / w * P2.vb.w; P2.vb.y -= dy / h * P2.vb.h; planApply(); hint(); }
+    } else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (last) { const { w, h } = planAspect(); P2.vb.x -= (m.x - last.m.x) / w * P2.vb.w; P2.vb.y -= (m.y - last.m.y) / h * P2.vb.h; zoomAt(m.x, m.y, last.d / Math.max(1, d)); }
+      last = { d, m }; moved = 99; hint();
+    }
+  });
+  const up = e => {
+    if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); last = null; host.classList.remove('drag');
+    if (!ptrs.size && moved <= 6 && downNo) { const no = downNo; downNo = null; hint(); if (S.sel === no) deselect(); else select(no, { fly: false }); }
+  };
+  host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
+  host.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(P2.anim); zoomAt(e.clientX, e.clientY, Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0016))); hint(); }, { passive: false });
+  host.addEventListener('pointerover', e => { const t = e.target.closest('[data-no]'); if (!t || ptrs.size || coarse) return; const p = byNo[t.dataset.no], tp = $('#tip'); tp.textContent = `Plot ${p.no} · ${cents(p.cents)} cents · ${STATUS_LABEL[p.status]}`; tp.style.opacity = 1; });
+  host.addEventListener('pointermove', e => { if (coarse) return; const tp = $('#tip'); if (!e.target.closest('[data-no]')) { tp.style.opacity = 0; return; } const r = $('#stage').getBoundingClientRect(); tp.style.left = (e.clientX - r.left + 14) + 'px'; tp.style.top = (e.clientY - r.top + 14) + 'px'; });
+  host.addEventListener('pointerleave', () => { $('#tip').style.opacity = 0; });
+  new ResizeObserver(() => {
+    if (!isPlan()) return;
+    const { w, h } = planAspect(), land = w > h * 1.05;
+    if (land !== P2.land) { P2.built = false; planBuild(); planFit(true); if (S.sel) planFocus(byNo[S.sel], false); return; }
+    const oldFit = P2.fit, v = P2.vb; P2.fit = planFitBox();
+    if (!v || !oldFit) { planFit(true); return; }
+    const k = v.w / oldFit.w, cx = v.x + v.w / 2, cy = v.y + v.h / 2, nw = P2.fit.w * k, nh = nw * h / w;
+    P2.vb = { x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh }; planApply();
+  }).observe(host);
+}
+function setMode(m) {
+  const plan = m === 'plan';
+  document.body.classList.toggle('m-plan', plan);
+  $$('#modebar [data-m]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === m)));
+  $('#tip').style.opacity = 0;
+  if (plan) {
+    endTour(); $('#plan').hidden = false;
+    if (!P2.built) planBuild();
+    planFit(true); planPaint();
+    if (S.sel) requestAnimationFrame(() => planFocus(byNo[S.sel], true));
+  } else {
+    $('#plan').hidden = true; resize();
+    if (S.sel && P2.pending) { treesFor('plot'); currentView = 'plot'; flyTo(plotPose(byNo[S.sel]), 900); }
+    P2.pending = false; req();
+  }
+  setParam('view', plan ? 'plan' : null);
 }
 
 // debug/QA hook (read-only)
