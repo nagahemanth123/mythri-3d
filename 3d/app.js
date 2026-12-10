@@ -1368,12 +1368,13 @@ const AMEN = [
   ['solar', 'Solar fencing', ''],
   ['tree', 'Avenue plantation', 'Trees along the roads'],
 ];
+const LANDMARKS = [
+  ['lm-flyover.webp', 'New RTPP flyover', 'Signal-free access', 'Beside the layout', ''],
+  ['lm-temple.webp', 'Rameshwaram temple', 'Ancient temple', 'About 1 km', ''],
+  ['lm-rtpp.webp', 'Rayalaseema Thermal Power Station', 'RTPP', '9 km', ''],
+  ['jsw-logo.svg', 'JSW Steel Plant', 'Steel plant', '10 km', 'jsw'],
+];
 const NEAR = [
-  ['Landmarks', [
-    ['bridge', 'lm', 'New RTPP flyover', 'Signal-free access', 'Beside the layout'],
-    ['pin', 'lm', 'Rameshwaram temple', 'Ancient temple', 'About 1 km'],
-    ['power', 'civ', 'Rayalaseema Thermal Power Station', 'RTPP', '9 km'],
-  ]],
   ['In town', [
     ['tree', 'nat', 'Gandhi Municipal Park', 'Park', '3.1 km'],
     ['post', 'civ', 'Head Post Office, Proddatur', 'Post office', '3.2 km'],
@@ -1389,8 +1390,8 @@ function renderInfo() {
   const row = ([i, t, sub]) => `<li><span class="gi">${ico(i)}</span><span class="gt"><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</span></li>`;
   $('#infraList').innerHTML = INFRA.map(row).join('');
   $('#amenList').innerHTML = AMEN.map(row).join('');
-  const feat = `<div class="feat"><img src="assets/jsw-logo.svg" alt="JSW" width="76" height="36"><span class="gt"><b>JSW Steel Plant</b><span>Steel plant</span></span><span class="gd">10 km</span></div>`;
-  $('#nearList').innerHTML = NEAR.map(([h, items]) => `<h2 class="lh">${h}</h2>${h === 'Landmarks' ? feat : ''}<ul class="grp near">${items.map(([i, c, t, sub, d]) =>
+  const feat = LANDMARKS.map(([img, t, sub, d, k]) => `<div class="feat${k ? ' ' + k : ''}"><span class="fv"><img src="assets/${img}" alt="" width="88" height="64" loading="lazy"></span><span class="gt"><b>${t}</b><span>${sub}</span><em class="fd">${d}</em></span></div>`).join('');
+  $('#nearList').innerHTML = `<h2 class="lh">Landmarks</h2>${feat}` + NEAR.map(([h, items]) => `<h2 class="lh">${h}</h2><ul class="grp near">${items.map(([i, c, t, sub, d]) =>
     `<li><span class="gi c-${c}">${ico(i)}</span><span class="gt"><b>${t}</b><span>${sub}</span></span><span class="gd">${d}</span></li>`).join('')}</ul>`).join('');
 }
 let tab = 'plots';
