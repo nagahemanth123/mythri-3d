@@ -1354,8 +1354,8 @@ function updateEnquire() {
 }
 
 /* ================= amenities + nearby ================= */
-// Facts: amenities from PRID's brochure (facts.json). Distances = OSRM road distance from the gate
-// (owner pin 14.73158, 78.52401) to OpenStreetMap places, checked 10 Dec 2026; flyover + temple from the brochure.
+// Facts: amenities from PRID's brochure (facts.json). Distances = road distance from the gate
+// (owner pin 14.73158, 78.52401), checked 10 Dec 2026; flyover, temple and JSW from PRID.
 const INFRA = [
   ['road', 'CC roads', '30 ft wide roads inside the layout'],
   ['drain', 'Underground drainage', ''],
@@ -1387,7 +1387,7 @@ const NEAR = [
 ];
 const ico = (id, cls = 'ic') => `<svg class="${cls}" width="20" height="20" aria-hidden="true"><use href="#i-${id}"/></svg>`;
 function renderInfo() {
-  const row = ([i, t, sub]) => `<li><span class="gi">${ico(i)}</span><span class="gt"><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</span></li>`;
+  const row = ([i, t, sub]) => `<li class="tile"><span class="tv"><img src="assets/am-${i}.webp" alt="" width="120" height="84"></span><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</li>`;
   $('#infraList').innerHTML = INFRA.map(row).join('');
   $('#amenList').innerHTML = AMEN.map(row).join('');
   const feat = LANDMARKS.map(([img, t, sub, d, k]) => `<div class="feat${k ? ' ' + k : ''}"><span class="fv"><img src="assets/${img}" alt="" width="88" height="64"></span><span class="gt"><b>${t}</b><span>${sub}</span><em class="fd">${d}</em></span></div>`).join('');
