@@ -1390,7 +1390,7 @@ function renderInfo() {
   const row = ([i, t, sub]) => `<li><span class="gi">${ico(i)}</span><span class="gt"><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</span></li>`;
   $('#infraList').innerHTML = INFRA.map(row).join('');
   $('#amenList').innerHTML = AMEN.map(row).join('');
-  const feat = LANDMARKS.map(([img, t, sub, d, k]) => `<div class="feat${k ? ' ' + k : ''}"><span class="fv"><img src="assets/${img}" alt="" width="88" height="64" loading="lazy"></span><span class="gt"><b>${t}</b><span>${sub}</span><em class="fd">${d}</em></span></div>`).join('');
+  const feat = LANDMARKS.map(([img, t, sub, d, k]) => `<div class="feat${k ? ' ' + k : ''}"><span class="fv"><img src="assets/${img}" alt="" width="88" height="64"></span><span class="gt"><b>${t}</b><span>${sub}</span><em class="fd">${d}</em></span></div>`).join('');
   $('#nearList').innerHTML = `<h2 class="lh">Landmarks</h2>${feat}` + NEAR.map(([h, items]) => `<h2 class="lh">${h}</h2><ul class="grp near">${items.map(([i, c, t, sub, d]) =>
     `<li><span class="gi c-${c}">${ico(i)}</span><span class="gt"><b>${t}</b><span>${sub}</span></span><span class="gd">${d}</span></li>`).join('')}</ul>`).join('');
 }
