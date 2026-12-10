@@ -1406,6 +1406,16 @@ function chips() {
     plots.filter(p => !p.dim && p.no !== S.sel).sort((a, b) => rank[a.status] - rank[b.status]).slice(0, 20)
       .forEach(p => items.push({ id: 'p' + p.no, pr: rank[p.status], html: p.no, cls: 'chip', x: p.c.x, y: Y_PLOT + .6, z: p.c.y }));
   }
+  if (SITE) {   // road name on the road in front of the venue: whichever side of the arch has room on screen
+    const { A, eDir, nOut, aT, B, ei } = SITE, L = Math.hypot(B[(ei + 1) % B.length].x - B[ei].x, B[(ei + 1) % B.length].y - B[ei].y);
+    let best = null;
+    for (const sd of [-1, 1]) {
+      const t = Math.min(34, (sd < 0 ? aT : L - aT) * .6), x = A.x + eDir.x * t * sd + nOut.x * 6.5, z = A.y + eDir.y * t * sd + nOut.y * 6.5;
+      tmpV.set(x, 1, z).project(camera); const sx = (tmpV.x + 1) / 2 * W, sy = (1 - tmpV.y) / 2 * H, room = Math.min(sx - 80, W - 80 - sx, sy - 40, H - sy);
+      if (!best || room > best.room) best = { room, x, z };
+    }
+    items.push({ id: 'road', pr: 3, html: 'RTPP-Proddatur Road', cls: 'chip lm road', x: best.x, y: 1, z: best.z, below: true });
+  }
   for (const l of landmarks.slice(0, 12)) items.push({ id: 'l' + l.name, pr: 4, html: l.name, cls: 'chip lm', x: l.x, y: (l.y || 0) + 6, z: l.z });
   const placed = [], seen = new Set();
   items.sort((a, b) => a.pr - b.pr);
@@ -1415,9 +1425,9 @@ function chips() {
     tmpV.set(it.x, it.y, it.z).project(camera);
     const x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H;
     if (tmpV.z > 1 || x < -40 || x > W + 40 || y < 0 || y > H + 20) { el.style.opacity = 0; continue; }
-    const w = el.offsetWidth || 40, h = el.offsetHeight || 20, rect = { l: x - w / 2, r: x + w / 2, t: y - h - 7, b: y };
-    const hit = rect.l < 4 || rect.r > W - 4 || rect.t < 4 || placed.some(q => !(rect.r < q.l || rect.l > q.r || rect.b < q.t || rect.t > q.b));   // never show a chip cut by the frame
-    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%) translateY(-7px)`;
+    const w = el.offsetWidth || 40, h = el.offsetHeight || 20, rect = it.below ? { l: x - w / 2, r: x + w / 2, t: y - 2, b: y + h - 2 } : { l: x - w / 2, r: x + w / 2, t: y - h - 7, b: y };
+    const hit = rect.l < 4 || rect.r > W - 4 || rect.t < 4 || rect.b > H - 4 || placed.some(q => !(rect.r < q.l || rect.l > q.r || rect.b < q.t || rect.t > q.b));   // never show a chip cut by the frame
+    el.style.transform = it.below ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -2px)` : `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%) translateY(-7px)`;
     el.style.opacity = hit ? 0 : 1; if (!hit) placed.push(rect);
   }
   for (const [id, el] of chipPool) if (!seen.has(id)) { el.remove(); chipPool.delete(id); }
@@ -1516,7 +1526,7 @@ function planBuild() {
   const edgeV = p2r(eDir), ang = uprightDeg(edgeV);
   // road name away from the arch so the two labels never touch
   const L = Math.hypot(e1.x - e0.x, e1.y - e0.y), aT = SITE.aT;
-  const rl = svgEl('text', { class: 'rlab' }, g); rl.textContent = 'RTPP – PRODDATUR ROAD';
+  const rl = svgEl('text', { class: 'rlab' }, g); rl.textContent = 'RTPP-PRODDATUR ROAD';
   const glt = svgEl('text', { class: 'glab' }, g); glt.textContent = 'ENTRANCE';
   P2.lab = { e0, eDir, nOut, aT, L, ext, r0, r1, ang, rl, glt, dir: (aT + ext) > (L + ext - aT) ? -1 : 1 };
   void roadMid;
@@ -1562,9 +1572,9 @@ function planLabels(mpp) {
   const at = (t, d) => p2r({ x: B.e0.x + B.eDir.x * t + B.nOut.x * d, y: B.e0.y + B.eDir.y * t + B.nOut.y * d });
   const put = (el, t, d, fs) => { const q = at(t, d); el.setAttribute('x', q.x.toFixed(2)); el.setAttribute('y', q.y.toFixed(2)); el.setAttribute('font-size', fs.toFixed(2)); el.setAttribute('transform', `rotate(${B.ang.toFixed(2)} ${q.x.toFixed(2)} ${q.y.toFixed(2)})`); };
   const band = B.r1 - B.r0, fsR = Math.max(3.1, 10 * mpp), fsG = Math.max(3.4, 11 * mpp);
-  put(B.glt, B.aT, B.r1 + 1.5 + fsG * .62, fsG);                                   // entrance: just outside the road, at the arch
-  const len = 21 * .66 * fsR, tC = B.aT + B.dir * (12 + 8 * fsG * .5 + len / 2);     // road name: along the road, clear of the entrance label
-  put(B.rl, tC, fsR * 1.05 <= band ? (B.r0 + B.r1) / 2 : B.r1 + 1.5 + fsR * .62, fsR);
+  const fits = fsR * 1.05 <= band, dR = fits ? (B.r0 + B.r1) / 2 : B.r1 + 1.5 + fsR * .62;
+  put(B.rl, B.L / 2, dR, fsR);                                                         // road name: centred on the venue frontage
+  put(B.glt, B.aT, (fits ? B.r1 : dR + fsR * .5) + 1.5 + fsG * .62, fsG);             // entrance: further out, never on top of the road name
 }
 function planAnimate(to, dur = 520) {
   if (reduced || !P2.vb) { P2.vb = to; planApply(); return; }
