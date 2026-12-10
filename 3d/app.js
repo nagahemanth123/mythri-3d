@@ -255,6 +255,7 @@ async function boot() {
   else if (qs.get('view') === 'arrival') setTimeout(startTour, hold + 200);
   else if (est) setTimeout(() => { if (!tween && !tour && !S.sel) flyTo(viewPose('overview'), 2800); }, hold);
   if (qs.get('view') !== '3d' && qs.get('view') !== 'arrival') setMode('plan');   // the 2D model opens first
+  else document.querySelectorAll('#modebar [data-m]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === '3d')));
   setInterval(loadLive, 10000);
   requestAnimationFrame(loop);
   if (HERO && HERO.avenue) setTimeout(() => { new Image().src = './assets/' + HERO.avenue.file; }, 2500);
@@ -1041,7 +1042,7 @@ function stepTween(now) {
 let currentView = 'overview';
 function setView(name, instant) {
   if (name === 'tour') { startTour(); return; }
-  if (name === 'plot' && !S.sel) { toast('Choose a plot from the list or tap one on the model.'); openSheet(true); setTimeout(() => $('#q').focus(), 300); return; }
+  if (name === 'plot' && !S.sel) { toast('Choose a plot from the list or tap one on the model.'); setTab('plots', { open: false }); openSheet(true); setTimeout(() => $('#q').focus(), 300); return; }
   endTour(); currentView = name;
   $$('.rail button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
   $('#northUp').hidden = name !== 'plan';
@@ -1320,7 +1321,7 @@ function discSVG(p) {
 let simOpen = false;
 function renderCard() {
   const c = $('#card'), panel = $('#panel');
-  if (!S.sel) { c.hidden = true; c.innerHTML = ''; panel.classList.remove('has-card'); simOpen = false; return; }
+  if (!S.sel) { c.hidden = true; c.innerHTML = ''; panel.classList.remove('has-card'); simOpen = false; if (!isDesk() && tab !== 'plots') setTab('plots', { open: false }); return; }
   if (panel.classList.contains('peek')) return;
   const p = byNo[S.sel], sold = p.status === 'sold', sims = sold ? similar(p) : [];
   const I_X = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -1352,8 +1353,64 @@ function updateEnquire() {
   if (p) document.documentElement.style.setProperty('--enqH', '0px'); else document.documentElement.style.removeProperty('--enqH'); resize();
 }
 
+/* ================= amenities + nearby ================= */
+// Facts: amenities from PRID's brochure (facts.json). Distances = OSRM road distance from the gate
+// (owner pin 14.73158, 78.52401) to OpenStreetMap places, checked 10 Dec 2026; flyover + temple from the brochure.
+const INFRA = [
+  ['road', 'CC roads', '30 ft wide roads inside the layout'],
+  ['drain', 'Underground drainage', ''],
+  ['bolt', 'Electricity', ''],
+  ['drop', 'Water supply', ''],
+];
+const AMEN = [
+  ['arch', 'Grand entrance arch', 'At the gate on RTPP-Proddatur Road'],
+  ['wall', 'Compound wall', 'Around the layout'],
+  ['solar', 'Solar fencing', ''],
+  ['tree', 'Avenue plantation', 'Trees along the roads'],
+];
+const NEAR = [
+  ['Landmarks', [
+    ['bridge', 'lm', 'New RTPP flyover', 'Signal-free access', 'Beside the layout'],
+    ['pin', 'lm', 'Rameshwaram temple', 'Ancient temple', 'About 1 km'],
+    ['power', 'civ', 'Rayalaseema Thermal Power Station', 'RTPP', '9 km'],
+  ]],
+  ['Schools and health', [
+    ['school', 'edu', 'Tank Municipal High School', 'School', '2.6 km'],
+    ['school', 'edu', 'Kadapa Techno High School', 'School', '3.1 km'],
+    ['health', 'med', 'District Hospital, Proddatur', 'Government hospital', '3.9 km'],
+  ]],
+  ['In town', [
+    ['tree', 'nat', 'Gandhi Municipal Park', 'Park', '3.1 km'],
+    ['post', 'civ', 'Head Post Office, Proddatur', 'Post office', '3.2 km'],
+  ]],
+  ['Getting around', [
+    ['train', 'tr', 'Proddatur railway station', 'Railway station', '4.3 km'],
+    ['bus', 'tr', 'APSRTC bus station, Proddatur', 'Bus station', '5.7 km'],
+    ['plane', 'tr', 'Kadapa airport', 'Airport', '45 km'],
+  ]],
+];
+const ico = (id, cls = 'ic') => `<svg class="${cls}" width="20" height="20" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+function renderInfo() {
+  const row = ([i, t, sub]) => `<li><span class="gi">${ico(i)}</span><span class="gt"><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</span></li>`;
+  $('#infraList').innerHTML = INFRA.map(row).join('');
+  $('#amenList').innerHTML = AMEN.map(row).join('');
+  $('#nearList').innerHTML = NEAR.map(([h, items]) => `<h2 class="lh">${h}</h2><ul class="grp near">${items.map(([i, c, t, sub, d]) =>
+    `<li><span class="gi c-${c}">${ico(i)}</span><span class="gt"><b>${t}</b><span>${sub}</span></span><span class="gd">${d}</span></li>`).join('')}</ul>`).join('');
+}
+let tab = 'plots';
+function setTab(t, { open = true } = {}) {
+  if (!['plots', 'site', 'near'].includes(t)) t = 'plots';
+  tab = t;
+  document.querySelectorAll('.tabs [data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  $('#tabPlots').hidden = t !== 'plots'; $('#tabSite').hidden = t !== 'site'; $('#tabNear').hidden = t !== 'near';
+  $('#panel').dataset.tab = t;
+  setParam('tab', t === 'plots' ? null : t);
+  if (t !== 'plots' && open) openSheet(true);
+  $('#panel').scrollTop = 0;
+}
+
 /* ================= UI wiring ================= */
-function openSheet(on) { const p = $('#panel'); if (isDesk()) return; p.classList.toggle('open', on); $('#grab').setAttribute('aria-expanded', String(on)); }
+function openSheet(on) { const p = $('#panel'); if (isDesk()) return; p.classList.toggle('open', on); $('#grab').setAttribute('aria-expanded', String(on)); if (!on && tab !== 'plots') setTab('plots', { open: false }); }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
 function msg(t) { $('#qmsg').textContent = t; }
 function setParam(k, v) { const u = new URL(location.href); if (v == null) u.searchParams.delete(k); else u.searchParams.set(k, v); history.replaceState(null, '', u); }
@@ -1361,6 +1418,8 @@ function railCue() { const r = $('.rail'), w = $('#railwrap'); if (r && w) w.cla
 function initUI() {
   $('.rail').addEventListener('scroll', railCue, { passive: true }); addEventListener('resize', railCue); setTimeout(railCue, 0);
   if (!FACING_ON) $('#facingSet').hidden = true;
+  renderInfo(); $('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+  if (qs.get('tab')) setTab(qs.get('tab'), { open: !qs.get('plot') });
   $('#pals').innerHTML = PALETTES.map(p => `<button type="button" data-p="${p.id}" aria-pressed="false"><span class="s" style="background:linear-gradient(135deg,${p.swatch[0]} 0 58%,${p.swatch[1]} 58%)"></span>${p.name}</button>`).join('');
   $('#pals').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; S.palId = b.dataset.p; pal = resolvePalette(S.palId, S.mode); applyPalette(); });
   $$('.modes button').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.mode; pal = resolvePalette(S.palId, S.mode); applyPalette(); setParam('mode', S.mode === 'evening' ? 'evening' : null); }));
@@ -1395,7 +1454,7 @@ function initUI() {
     }
   });
   document.addEventListener('keydown', e => {
-    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); openSheet(true); q.focus(); }
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); setTab('plots', { open: false }); openSheet(true); q.focus(); }
     if (e.key === 'Escape') { if (tour) endTour(); else if (!$('#scene').hidden) { $('#scene').hidden = true; $('#sceneBtn').setAttribute('aria-expanded', 'false'); } else if (S.sel) deselect(); else openSheet(false); }
   });
   $('#fpsX').addEventListener('click', () => { $('#fpsWarn').hidden = true; fpsDismissed = true; });
