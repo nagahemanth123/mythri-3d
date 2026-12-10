@@ -1415,7 +1415,7 @@ function railCue() { const r = $('.rail'), w = $('#railwrap'); if (r && w) w.cla
 function initUI() {
   $('.rail').addEventListener('scroll', railCue, { passive: true }); addEventListener('resize', railCue); setTimeout(railCue, 0);
   if (!FACING_ON) $('#facingSet').hidden = true;
-  renderInfo(); $('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+  renderInfo(); $('#teaser').addEventListener('click', () => setTab('site')); $('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
   if (qs.get('tab')) setTab(qs.get('tab'), { open: !qs.get('plot') });
   $('#pals').innerHTML = PALETTES.map(p => `<button type="button" data-p="${p.id}" aria-pressed="false"><span class="s" style="background:linear-gradient(135deg,${p.swatch[0]} 0 58%,${p.swatch[1]} 58%)"></span>${p.name}</button>`).join('');
   $('#pals').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; S.palId = b.dataset.p; pal = resolvePalette(S.palId, S.mode); applyPalette(); });
