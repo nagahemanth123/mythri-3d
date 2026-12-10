@@ -253,7 +253,7 @@ async function boot() {
   if (deep) { const no = byNo[deep.toUpperCase()] ? deep.toUpperCase() : deep; if (byNo[no]) setTimeout(() => select(no, { fly: true, dur: est ? 2600 : 950 }), hold); else { msg(`There's no Plot ${deep} on this plan. Check the number and try again.`); if (est) setTimeout(() => flyTo(viewPose('overview'), 2600), hold); } }
   else if (qs.get('view') === 'arrival') setTimeout(startTour, hold + 200);
   else if (est) setTimeout(() => { if (!tween && !tour && !S.sel) flyTo(viewPose('overview'), 2800); }, hold);
-  if (qs.get('view') === 'plan') setMode('plan');
+  if (qs.get('view') !== '3d' && qs.get('view') !== 'arrival') setMode('plan');   // the 2D model opens first
   setInterval(loadLive, 10000);
   requestAnimationFrame(loop);
   if (HERO && HERO.avenue) setTimeout(() => { new Image().src = './assets/' + HERO.avenue.file; }, 2500);
@@ -683,7 +683,7 @@ function buildLabels(force) {
 
 /* colours: targets from status, filter and palette; 200 ms fade */
 const tmpC = new THREE.Color(), tmpD = new THREE.Color();
-const GLB_FILL = { available: ['#86B36A', .5], hold: ['#E2A93C', .52], sold: ['#A07E79', .3] };   // colour + mix over the baked soil
+const GLB_FILL = { available: ['#86B36A', .5], hold: ['#E2A93C', .52], sold: ['#D2483A', .55] };   // colour + mix over the baked soil
 function targets(p) {
   const P = pal.plot, d = p.dim;
   const wash = new THREE.Color(P[p.status + 'Wash']).lerp(tmpC.set(P.dim), d * .75);
@@ -692,7 +692,7 @@ function targets(p) {
   if (p.status === 'sold') text.lerp(tmpC.set(P.soldWash), .25 + d * .2);
   // baked-model pads: white-base atlas, so the colour TINTS it. Subtle green / amber / muted grey (+ desaturate + hatch for sold)
   const glb = new THREE.Color(GLB_FILL[p.status][0]).lerp(tmpC.set('#B9B4AC'), d * .8);
-  return { wash, ink, text, glb, fill: GLB_FILL[p.status][1] * (1 - d * .5), desat: (p.status === 'sold' ? .6 : 0) + d * .5, hatch: p.status === 'sold' ? 1 - d * .55 : 0 };
+  return { wash, ink, text, glb, fill: GLB_FILL[p.status][1] * (1 - d * .5), desat: d * .5, hatch: p.status === 'sold' ? .5 - d * .3 : 0 };
 }
 let fade = null;
 function recolour(instant) {
@@ -1667,7 +1667,7 @@ function setMode(m) {
     if (S.sel && P2.pending) { treesFor('plot'); currentView = 'plot'; flyTo(plotPose(byNo[S.sel]), 900); }
     P2.pending = false; req();
   }
-  setParam('view', plan ? 'plan' : null);
+  setParam('view', plan ? null : '3d');
 }
 
 // debug/QA hook (read-only)

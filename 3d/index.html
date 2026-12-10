@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=20261210c">
+<link rel="stylesheet" href="./style.css?v=20261210d">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script type="importmap">
 { "imports": {
@@ -46,8 +46,8 @@
 
 <nav id="modebar" aria-label="Choose a view">
   <div class="seg" role="tablist">
-    <button type="button" role="tab" data-m="3d" aria-selected="true"><b>3D</b> Model</button>
-    <button type="button" role="tab" data-m="plan" aria-selected="false">Site Plan</button>
+    <button type="button" role="tab" data-m="plan" aria-selected="true"><b>2D</b> Model</button>
+    <button type="button" role="tab" data-m="3d" aria-selected="false"><b>3D</b> Model</button>
   </div>
 </nav>
 <nav id="views" aria-label="Camera views">
@@ -147,7 +147,7 @@
 
 <div id="tourcap" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="fpsWarn" class="fpswarn" hidden><span id="fpsWho">This device</span> is struggling with the 3D model. <a id="fpsLink" href="?view=plan">Open the site plan</a> <button type="button" id="fpsX" aria-label="Dismiss">Keep 3D</button></div>
+<div id="fpsWarn" class="fpswarn" hidden><span id="fpsWho">This device</span> is struggling with the 3D model. <a id="fpsLink" href="./">Open the 2D model</a> <button type="button" id="fpsX" aria-label="Dismiss">Keep 3D</button></div>
 
 <div id="loader" role="status" aria-live="polite">
   <img class="ld-photo" src="assets/hero-establishing.jpg" alt="" aria-hidden="true" decoding="async" fetchpriority="high" onload="this.parentNode.classList.add('has-photo')">
@@ -169,6 +169,6 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=20261210c"></script>
+<script type="module" src="./app.js?v=20261210d"></script>
 </body>
 </html>

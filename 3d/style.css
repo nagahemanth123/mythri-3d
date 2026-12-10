@@ -2,7 +2,7 @@
 :root{
   --bg:#F2EFE8; --paper:#F2EFE8; --card:#FAF8F4; --fg:#151318; --muted:#68636D; --line:rgba(21,19,24,.13); --line2:rgba(21,19,24,.28);
   --accent:#3B1E4E; --brand:#3B1E4E; --gold:#A47B2C;
-  --av:#4C8B4E; --ho:#C98E22; --so:#A8918B;
+  --av:#4C8B4E; --ho:#C98E22; --so:#C9372C;
   --purple:#3B1E4E; --cream:#F4ECDD;
   --topH:64px; --railH:52px; --sheetH:212px; --enqH:58px; --side:400px;
   --f:'Anek Latin', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -88,12 +88,12 @@ body.m-plan #views,body.m-plan #compass,body.m-plan #caption,body.m-plan #chips{
 #plan .pl{stroke:var(--bg);stroke-width:.55;vector-effect:non-scaling-stroke;transition:fill .25s var(--ease),opacity .25s var(--ease);cursor:pointer}
 #plan .pl.available{fill:#A9CB98}
 #plan .pl.hold{fill:#EDCB7E}
-#plan .pl.sold{fill:#D8CDC8}
+#plan .pl.sold{fill:#E07466}
 #plan .pl.dim{opacity:.28}
 #plan .pl.on{fill:var(--brand)}
 #plan .pl:hover{filter:brightness(.95)}
 #plan .pn{font-family:var(--f);font-weight:600;font-variation-settings:'wdth' 75;text-anchor:middle;dominant-baseline:central;fill:#1E2A1B;pointer-events:none}
-#plan .pn.sold{fill:#8C7B76;font-weight:500}
+#plan .pn.sold{fill:#5C130D}
 #plan .pn.hold{fill:#5A4211}
 #plan .pn.dim{opacity:.35}
 #plan .pn.on{fill:#fff}
@@ -112,7 +112,7 @@ body.m-plan #views,body.m-plan #compass,body.m-plan #caption,body.m-plan #chips{
 .legend{display:flex;gap:12px;flex-wrap:wrap;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line2);padding:7px 10px}
 .legend span{display:flex;align-items:center;gap:6px;font:500 11px/1 var(--f);font-variation-settings:'wdth' 110;letter-spacing:.06em;text-transform:uppercase}
 .legend i{width:12px;height:12px;display:inline-block}
-.legend .a{background:#A9CB98}.legend .h{background:#EDCB7E}.legend .s{background:#D8CDC8}
+.legend .a{background:#A9CB98}.legend .h{background:#EDCB7E}.legend .s{background:#E07466}
 .nscale{display:flex;align-items:flex-end;gap:12px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line2);padding:6px 10px}
 .nscale svg{display:block}
 .fitbtn{position:absolute;right:12px;top:12px;min-height:38px;padding:0 12px;background:color-mix(in srgb,var(--card) 94%,transparent);border:1px solid var(--line2);font:500 11.5px/1 var(--f);font-variation-settings:'wdth' 112;letter-spacing:.07em;text-transform:uppercase}
