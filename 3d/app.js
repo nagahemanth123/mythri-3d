@@ -1407,7 +1407,23 @@ function setTab(t, { open = true } = {}) {
 }
 
 /* ================= UI wiring ================= */
-function openSheet(on) { const p = $('#panel'); if (isDesk()) return; p.classList.toggle('open', on); $('#grab').setAttribute('aria-expanded', String(on)); if (!on && tab !== 'plots') setTab('plots', { open: false }); }
+// Phone sheet: swipe down (from the top of the sheet, or anywhere once the list is scrolled to the top) collapses it,
+// swipe up on the collapsed sheet opens it, and a tap on the map collapses an open sheet.
+function sheetGestures() {
+  const p = $('#panel'); let y0 = null, top0 = 0, fromHead = false;
+  p.addEventListener('touchstart', e => { if (isDesk() || p.classList.contains('has-card')) { y0 = null; return; } y0 = e.touches[0].clientY; top0 = p.scrollTop; fromHead = !!e.target.closest('.grab,.counts'); }, { passive: true });
+  p.addEventListener('touchend', e => {
+    if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null;
+    const open = p.classList.contains('open');
+    if (open && dy > 60 && (fromHead || (top0 <= 0 && p.scrollTop <= 0))) openSheet(false);
+    else if (!open && dy < -40) openSheet(true);
+  }, { passive: true });
+  document.addEventListener('pointerdown', e => {
+    if (isDesk() || !p.classList.contains('open') || p.classList.contains('has-card')) return;
+    if (e.target.closest('#stage,#plan') && !e.target.closest('button,#top,.mapctl,.sheetbar')) openSheet(false);
+  }, true);
+}
+function openSheet(on) { const p = $('#panel'); if (isDesk()) return; p.classList.toggle('open', on); if (!on) p.scrollTop = 0; $('#grab').setAttribute('aria-expanded', String(on)); if (!on && tab !== 'plots') setTab('plots', { open: false }); }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
 function msg(t) { $('#qmsg').textContent = t; }
 function setParam(k, v) { const u = new URL(location.href); if (v == null) u.searchParams.delete(k); else u.searchParams.set(k, v); history.replaceState(null, '', u); }
@@ -1415,7 +1431,8 @@ function railCue() { const r = $('.rail'), w = $('#railwrap'); if (r && w) w.cla
 function initUI() {
   $('.rail').addEventListener('scroll', railCue, { passive: true }); addEventListener('resize', railCue); setTimeout(railCue, 0);
   if (!FACING_ON) $('#facingSet').hidden = true;
-  renderInfo(); $('#teaser').addEventListener('click', () => setTab('site')); $('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+  renderInfo(); document.querySelectorAll('.teaser').forEach(b => b.addEventListener('click', () => setTab(b.dataset.go)));
+  sheetGestures(); $('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
   if (qs.get('tab')) setTab(qs.get('tab'), { open: !qs.get('plot') });
   $('#pals').innerHTML = PALETTES.map(p => `<button type="button" data-p="${p.id}" aria-pressed="false"><span class="s" style="background:linear-gradient(135deg,${p.swatch[0]} 0 58%,${p.swatch[1]} 58%)"></span>${p.name}</button>`).join('');
   $('#pals').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; S.palId = b.dataset.p; pal = resolvePalette(S.palId, S.mode); applyPalette(); });

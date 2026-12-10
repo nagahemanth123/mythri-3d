@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=20261210s">
+<link rel="stylesheet" href="./style.css?v=20261210t">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script type="importmap">
 { "imports": {
@@ -102,10 +102,16 @@
     <span class="live" id="live"></span>
   </section>
 
-  <button type="button" class="teaser" id="teaser" aria-label="See all amenities">
-    <span class="tz-t"><b>Amenities</b><span>8 features</span><em>See all ›</em></span>
-    <span class="tz-p"><img src="assets/am-road.webp" alt="" width="54" height="38"><img src="assets/am-drain.webp" alt="" width="54" height="38"><img src="assets/am-arch.webp" alt="" width="54" height="38"><img src="assets/am-solar.webp" alt="" width="54" height="38"></span>
-  </button>
+  <div class="teasers">
+    <button type="button" class="teaser" data-go="site" aria-label="See all amenities">
+      <img src="assets/am-arch.webp" alt="" width="60" height="42">
+      <span class="tz-t"><b>Amenities</b><em>8 features ›</em></span>
+    </button>
+    <button type="button" class="teaser" data-go="near" aria-label="See nearby landmarks">
+      <img src="assets/lm-flyover.webp" alt="" width="60" height="42">
+      <span class="tz-t"><b>Nearby</b><em>4 landmarks ›</em></span>
+    </button>
+  </div>
 
   <section id="card" class="card" hidden aria-live="polite"></section>
 
@@ -223,6 +229,6 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=20261210s"></script>
+<script type="module" src="./app.js?v=20261210t"></script>
 </body>
 </html>

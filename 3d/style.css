@@ -12,7 +12,7 @@
   --fb:'Anek Latin',var(--f);
   --safeT:env(safe-area-inset-top); --safeB:env(safe-area-inset-bottom);
   --ovT:calc(68px + var(--safeT));   /* bottom of the floating title card on phones */
-  --sheetH:240px; --enqH:72px; --side:392px; --tuck:18px;
+  --sheetH:236px; --enqH:72px; --side:392px; --tuck:18px;
   --ease:cubic-bezier(.22,.61,.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -120,9 +120,9 @@ body.m-plan #views,body.m-plan #compass,body.m-plan #caption,body.m-plan #chips{
 
 /* ---------- bottom sheet ---------- */
 #panel{position:fixed;left:0;right:0;bottom:calc(var(--enqH) + var(--safeB));height:var(--sheetH);background:var(--surface);border-radius:18px 18px 0 0;box-shadow:var(--shadow-up);z-index:6;overflow:hidden;transition:height .38s var(--ease);display:flex;flex-direction:column}
-#panel.open{height:min(76vh,660px);overflow-y:auto}
+#panel.open{height:min(64vh,600px);overflow-y:auto}
 #panel.has-card{height:auto;max-height:min(82vh,700px);overflow-y:auto}
-.grab{display:flex;justify-content:center;align-items:center;height:22px;width:100%;flex:0 0 auto}
+.grab{display:flex;justify-content:center;align-items:center;height:26px;width:100%;flex:0 0 auto;position:sticky;top:0;z-index:2;background:var(--surface);touch-action:none}
 .grab span{width:36px;height:5px;border-radius:3px;background:var(--fill2)}
 .counts{display:flex;gap:22px;padding:2px 16px 8px;flex:0 0 auto}
 .ct{display:flex;flex-direction:column;gap:3px}
@@ -151,15 +151,15 @@ body.m-plan #views,body.m-plan #compass,body.m-plan #caption,body.m-plan #chips{
 .gt{flex:1;min-width:0}
 .gt b{display:block;font:500 15px/1.25 var(--f);color:var(--fg)}
 .gt span{display:block;font:400 13px/1.3 var(--f);color:var(--fg2);margin-top:2px}
-.teaser{flex:0 0 auto;display:flex;align-items:center;gap:10px;margin:0 16px 8px;padding:8px 8px 8px 12px;border:1.5px solid var(--brand);border-radius:14px;background:#fff;text-align:left;cursor:pointer;font:inherit;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.teasers{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 8px}
+.teaser{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 8px;border:1.5px solid var(--brand);border-radius:14px;background:#fff;text-align:left;cursor:pointer;font:inherit;color:inherit;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .teaser:active{background:var(--fill)}
+.teaser img{flex:0 0 auto;width:60px;height:42px;display:block;object-fit:contain}
 .tz-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
 .tz-t b{font:600 15px/1.2 var(--f);color:var(--fg)}
-.tz-t span{font:400 12px/1.3 var(--f);color:var(--fg2)}
-.tz-t em{font:600 13px/1.3 var(--f);font-style:normal;color:var(--brand);margin-top:2px}
-.tz-p{flex:0 0 auto;display:flex;gap:4px}
-.tz-p img{width:54px;height:38px;display:block;border-radius:8px;background:#fff;border:1px solid var(--fill2);object-fit:contain}
-#panel[data-tab="site"] .teaser{display:none}
+.tz-t em{font:600 12.5px/1.3 var(--f);font-style:normal;color:var(--brand);margin-top:3px;white-space:nowrap}
+#panel[data-tab]:not([data-tab="plots"]) .teasers{display:none}
+
 .tiles{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{background:#fff;border:1.5px solid var(--brand);border-radius:14px;padding:10px 12px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06);display:flex;flex-direction:column}
 .tile .tv{display:grid;place-items:center;height:84px;margin-bottom:8px}
@@ -346,7 +346,7 @@ body.m-plan #views,body.m-plan #compass,body.m-plan #caption,body.m-plan #chips{
   #panel{left:0;right:auto;width:var(--side);top:var(--brandH,150px);bottom:var(--enqH);height:auto!important;max-height:none!important;overflow-y:auto;border-radius:0;box-shadow:none;border-right:1px solid var(--sep)}
   .grab{display:none}
   .counts{padding:6px 22px 14px;gap:26px}
-  .teaser{margin:0 22px 12px}
+  .teasers{margin:0 22px 12px}
   .ct b{font-size:27px}
   .find,.listwrap,.card,.pfoot,.info{padding-left:22px;padding-right:22px}
   .tabs{margin-left:22px;margin-right:22px}
@@ -354,7 +354,7 @@ body.m-plan #views,body.m-plan #compass,body.m-plan #caption,body.m-plan #chips{
   .opts{flex-wrap:wrap;overflow:visible}
   .avail-row{margin-left:22px;margin-right:22px}
   .card{padding-top:6px}
-  #panel.has-card .listwrap,#panel.has-card .filters,#panel.has-card .pfoot,#panel.has-card .counts,#panel.has-card .tabs,#panel.has-card .info,#panel.has-card .teaser{display:none}
+  #panel.has-card .listwrap,#panel.has-card .filters,#panel.has-card .pfoot,#panel.has-card .counts,#panel.has-card .tabs,#panel.has-card .info,#panel.has-card .teasers{display:none}
   .enquire{right:auto;width:var(--side);height:var(--enqH);padding:10px 22px 14px;border-right:1px solid var(--sep)}
   #tourcap{left:calc(50% + var(--side)/2);top:76px;font-size:19px}
   #toast{left:calc(50% + var(--side)/2);bottom:28px}
