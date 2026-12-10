@@ -15,6 +15,7 @@ const MSG = {
   gen: "Hi, I'm interested in plots at Mythri Enclave, Proddatur. Please share availability and price.",
 };
 const FACING_ON = true, FACING_NOTE_ON = true;
+const sqyd = c => Math.round(c * 48.4).toLocaleString('en-IN'), sqft = c => Math.round(c * 435.6).toLocaleString('en-IN');
 const LAT = FRAME.SITE_LAT ?? 14.732, LON = FRAME.SITE_LON ?? 78.523;   // site, from frame.js
 // Site anchors in RAW mythri.json pixels; everything else (north, sun, compass, presets, arch side) is derived at runtime via frame.js.
 const MAIN_ROAD_PX = FRAME.MAIN_ROAD_EDGE || [[303, 1585], [30, 1180]];   // boundary edge on the RTPP–Proddatur road (plots 1–6A, arch). Owned by frame.js.
@@ -280,7 +281,7 @@ async function loadLive() {
 function liveLine() {
   const el = $('#live'); if (!el || !S.liveAt) return;
   const t = S.liveAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
-  el.textContent = S.liveOk ? (isDesk() ? `Live status · ${t}` : 'Live') : 'Last saved';
+  el.textContent = S.liveOk ? `Updated ${t}` : 'Last saved plan';
   el.classList.toggle('stale', !S.liveOk);
   let fm = $('#feedmsg');
   if (!S.liveOk) { if (!fm) { fm = document.createElement('p'); fm.id = 'feedmsg'; fm.className = 'qmsg'; fm.style.cssText = 'padding:0 16px 6px;color:var(--muted)'; $('.counts').after(fm); } fm.innerHTML = `Showing the last saved plan. Ask us on <a href="${waLink(MSG.gen)}" target="_blank" rel="noopener">WhatsApp</a> for the latest status.`; }
@@ -1228,7 +1229,7 @@ function select(no, { fly = 'ifhidden', dur = 950 } = {}) {
   const prev = S.sel ? byNo[S.sel] : null; S.sel = no;
   liftAnim = { t0: performance.now(), from: plots.map(q => q.lift), to: plots.map(q => q === p ? LIFT : 0) };
   $('#panel').classList.remove('peek'); ribbon(p); renderCard(); updateEnquire(); renderList(); setParam('plot', no);
-  if (isPlan()) { P2.pending = true; planPaint(); requestAnimationFrame(() => planFocus(p, fly === true)); req(); return; }
+  if (isPlan()) { P2.pending = true; if (!P2.touched) { P2.touched = true; const hn = $('#planHint'); if (hn) hn.hidden = true; } planPaint(); requestAnimationFrame(() => planFocus(p, fly === true)); req(); return; }
   if (fly === true) treesFor('plot'); else treesFor(null);
   requestAnimationFrame(() => {
     if (fly === true) { currentView = 'plot'; $$('.rail button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === 'plot'))); flyTo(plotPose(p), dur); }
@@ -1241,9 +1242,9 @@ function deselect() {
   OBJ.ribbon.visible = false; renderCard(); updateEnquire(); renderList(); setParam('plot', null); treesFor(null); planPaint(); req();
 }
 function onScreen(p) {
-  const v = new THREE.Vector3(p.c.x, Y_PLOT, p.c.y).project(camera); let yMin = -.85;
-  if (!isDesk()) { const st = $('#stage').getBoundingClientRect(), pn = $('#panel').getBoundingClientRect(); const cover = Math.max(0, st.bottom - pn.top) / st.height; yMin = -1 + 2 * cover + .12; }
-  return v.z < 1 && Math.abs(v.x) < .85 && v.y > yMin && v.y < .85;
+  const v = new THREE.Vector3(p.c.x, Y_PLOT, p.c.y).project(camera); let yMin = -.85, yMax = .85;
+  if (!isDesk()) { const st = $('#stage').getBoundingClientRect(), pn = $('#panel').getBoundingClientRect(); const cover = Math.max(0, st.bottom - pn.top) / st.height; yMin = -1 + 2 * cover + .12; const tc = Math.max(0, $('#top').getBoundingClientRect().bottom - st.top) / st.height; yMax = 1 - 2 * tc - .1; if (yMin > yMax - .2) yMin = yMax - .2; }
+  return v.z < 1 && Math.abs(v.x) < .85 && v.y > yMin && v.y < yMax;
 }
 function ribbon(p) {
   const o = inset(p.poly, -0.06), n = inset(p.poly, .2), gb = new GB(), y = Y_PLOT + LIFT + .012;
@@ -1287,7 +1288,7 @@ function optCounts() {
 }
 function counts() {
   const c = { available: 0, hold: 0, sold: 0 }; plots.forEach(p => c[p.status]++);
-  $('#nA').textContent = c.available; $('#nH').textContent = c.hold; $('#nS').textContent = c.sold;
+  $('#nA').textContent = c.available; $('#nH').textContent = c.hold; $('#nS').textContent = c.sold; $('#ctH').hidden = !c.hold;
 }
 function facingText(p) {
   if (p.facing === 'check') return 'Facing shared on enquiry';
@@ -1298,8 +1299,10 @@ function facingText(p) {
 }
 function renderList() {
   const act = filtActive();
-  const list = [...plots].sort((a, b) => act ? ((a.dim - b.dim) || natKey(a.no) - natKey(b.no)) : natKey(a.no) - natKey(b.no));
-  $('#list').innerHTML = list.map(p => `<li class="${p.dim ? 'dim' : ''}${p.no === S.sel ? ' on' : ''}"><button type="button" data-no="${p.no}" aria-label="Plot ${p.no}, ${cents(p.cents)} cents, ${STATUS_LABEL[p.status]}"><span class="no">${p.no}</span><span class="meta">${cents(p.cents)} cents${FACING_ON ? ' · ' + (p.facing === 'check' ? 'facing on enquiry' : facingText(p)) : ''}</span><span class="st"><i class="sw ${p.status}"></i>${STATUS_LABEL[p.status]}</span></button></li>`).join('');
+  const RK = { available: 0, hold: 1, sold: 2 };
+  const list = [...plots].sort((a, b) => act ? ((a.dim - b.dim) || natKey(a.no) - natKey(b.no)) : (RK[a.status] - RK[b.status]) || natKey(a.no) - natKey(b.no));
+  const nOf = st => plots.filter(q => q.status === st).length; let lastSt = null; $('#list').classList.toggle('grouped', !act);
+  $('#list').innerHTML = list.map(p => `${!act && p.status !== lastSt ? `<li class="sec">${STATUS_LABEL[(lastSt = p.status)]}<span>${nOf(p.status)}</span></li>` : ''}<li class="${p.dim ? 'dim' : ''}${p.no === S.sel ? ' on' : ''}"><button type="button" data-no="${p.no}" aria-label="Plot ${p.no}, ${cents(p.cents)} cents, ${STATUS_LABEL[p.status]}"><span class="no ${p.status}">${p.no}</span><span class="tx"><b>Plot ${p.no}</b><span class="meta">${cents(p.cents)} cents${FACING_ON ? ' · ' + (p.facing === 'check' ? 'facing on enquiry' : facingText(p)) : ''}</span></span><span class="st ${p.status}">${STATUS_LABEL[p.status]}</span></button></li>`).join('');
 }
 function similar(p) {
   return plots.filter(q => q !== p && q.status === 'available' && q.band === p.band).map(q => ({ q, d: Math.hypot(q.c.x - p.c.x, q.c.y - p.c.y) })).sort((a, b) => a.d - b.d).slice(0, 4).map(x => x.q);
@@ -1320,27 +1323,33 @@ function renderCard() {
   if (!S.sel) { c.hidden = true; c.innerHTML = ''; panel.classList.remove('has-card'); simOpen = false; return; }
   if (panel.classList.contains('peek')) return;
   const p = byNo[S.sel], sold = p.status === 'sold', sims = sold ? similar(p) : [];
+  const I_X = '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const I_CALL = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4.1-2 1.4a11 11 0 0 0 6.4 6.4l1.4-2 4.1 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  const I_SHARE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 11H6.5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6A1.5 1.5 0 0 0 17.5 11h-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   c.innerHTML = `
-    <div class="hd"><div><p class="k">Plot</p><p class="num">${p.no}</p></div>
-      <div class="status"><i class="sw ${p.status}"></i><div><b>${STATUS_LABEL[p.status]}</b><span>${STATUS_LINE[p.status]}</span></div></div>
-      <button type="button" class="close" data-close aria-label="Close plot card">×</button></div>
-    <div class="facts"><div><p class="k">Area</p><p class="fv">${cents(p.cents)}<small>cents</small></p><p class="fn">${BANDS[p.band]}</p></div>
-    ${FACING_ON ? `<div class="facing">${discSVG(p)}<div><p class="k">Facing</p><p class="fv">${facingText(p)}</p></div></div>` : ''}</div>
-    ${FACING_ON && FACING_NOTE_ON ? '<p class="fnote">Facing is from the layout plan. Please confirm with our team. Gold dot: the morning sun.</p>' : ''}
-    <div class="price"><span>Price on request</span><span style="color:var(--muted)">${S.liveOk ? 'Live status' : 'Last saved status'}</span></div>
-    <div class="actions"><button type="button" data-share>Share plot</button>${sold ? `<button type="button" class="solid" data-sim aria-expanded="${simOpen}">See similar available plots</button>` : `<a class="solid" target="_blank" rel="noopener" href="${waLink(MSG.plot(p.no))}">Enquire on WhatsApp</a>`}</div>
-    ${!sold ? '<p class="wa-sub">Vinod Reddy · 63 63 62 62 04</p>' : ''}
-    ${sold && simOpen ? `<div class="sims" id="sims">${sims.length ? `<p>Available plots of a similar size, nearest first:</p><div class="row">${sims.map(q => `<button type="button" data-go="${q.no}">${q.no}<small>${cents(q.cents)} cents</small></button>`).join('')}</div>` : `<p>No plots match right now. Try another size or facing, or ask us on <a href="${waLink(MSG.gen)}" target="_blank" rel="noopener">WhatsApp</a>.</p>`}</div>` : ''}`;
+    <div class="hd"><div><h2 class="num">Plot ${p.no}</h2>
+      <p class="sub"><span class="pill ${p.status}"><i class="sw ${p.status}"></i>${STATUS_LABEL[p.status]}</span><span>${cents(p.cents)} cents</span></p></div>
+      <button type="button" class="close" data-close aria-label="Close plot card">${I_X}</button></div>
+    ${p.status === 'hold' ? `<p class="pline">${STATUS_LINE.hold}</p>` : ''}
+    <div class="actions">${sold ? `<button type="button" class="solid" data-sim aria-expanded="${simOpen}">Show similar plots</button>` : `<a class="solid" target="_blank" rel="noopener" href="${waLink(MSG.plot(p.no))}">Enquire on WhatsApp<small>Vinod Reddy</small></a>`}
+      <a class="sq" href="tel:+916363626204">${I_CALL}Call</a><button type="button" class="sq" data-share>${I_SHARE}Share</button></div>
+    ${sold && simOpen ? `<div class="sims" id="sims">${sims.length ? `<p>Available plots of a similar size, nearest first:</p><div class="row">${sims.map(q => `<button type="button" data-go="${q.no}">${q.no}<small>${cents(q.cents)} cents</small></button>`).join('')}</div>` : `<p>No plots match right now. Try another size or facing, or ask us on <a href="${waLink(MSG.gen)}" target="_blank" rel="noopener">WhatsApp</a>.</p>`}</div>` : ''}
+    <div class="group">
+      <div class="row"><div><p class="k">Area</p><p class="v">${cents(p.cents)} cents</p></div><p class="n">${sqyd(p.cents)} sq yd<br>${sqft(p.cents)} sq ft</p></div>
+      ${FACING_ON ? `<div class="row"><div><p class="k">Facing</p><p class="v">${facingText(p)}</p></div></div>` : ''}
+      ${sold ? '' : '<div class="row"><div><p class="k">Price</p><p class="v">On request</p></div></div>'}
+    </div>
+    ${FACING_ON && FACING_NOTE_ON ? '<p class="fnote">Facing is from the layout plan. Please confirm with our team.</p>' : ''}`;
   c.hidden = false; panel.classList.add('has-card'); panel.classList.remove('open');
   if (isDesk()) c.scrollIntoView({ block: 'nearest' }); else panel.scrollTop = 0;
 }
 function updateEnquire() {
   const e = $('#enquire'), p = S.sel ? byNo[S.sel] : null;
   // one Enquire element at a time: the card carries it while a plot is open on phones
-  e.style.display = p && !isDesk() ? 'none' : '';
+  e.style.display = p ? 'none' : '';
   e.href = p && p.status !== 'sold' ? waLink(MSG.plot(p.no)) : waLink(MSG.gen);
   e.querySelector('.e1').textContent = p && p.status !== 'sold' ? `Enquire about Plot ${p.no}` : 'Enquire on WhatsApp';
-  document.documentElement.style.setProperty('--enqH', p && !isDesk() ? '0px' : '58px'); resize();
+  if (p) document.documentElement.style.setProperty('--enqH', '0px'); else document.documentElement.style.removeProperty('--enqH'); resize();
 }
 
 /* ================= UI wiring ================= */
@@ -1417,7 +1426,8 @@ function chips() {
     items.push({ id: 'road', pr: 3, html: 'RTPP-Proddatur Road', cls: 'chip lm road', x: best.x, y: 1, z: best.z, below: true });
   }
   for (const l of landmarks.slice(0, 12)) items.push({ id: 'l' + l.name, pr: 4, html: l.name, cls: 'chip lm', x: l.x, y: (l.y || 0) + 6, z: l.z });
-  const placed = [], seen = new Set();
+  const placed = [], seen = new Set(), st0 = host.getBoundingClientRect();
+  const vw = $('#views').getBoundingClientRect(), topCut = isDesk() ? 4 : Math.max($('#top').getBoundingClientRect().bottom, vw.height ? vw.bottom : 0) - st0.top + 4, botCut = isDesk() ? 4 : 22;
   items.sort((a, b) => a.pr - b.pr);
   for (const it of items) {
     let el = chipPool.get(it.id); if (!el) { el = document.createElement('div'); host.appendChild(el); chipPool.set(it.id, el); }
@@ -1426,7 +1436,7 @@ function chips() {
     const x = (tmpV.x + 1) / 2 * W, y = (1 - tmpV.y) / 2 * H;
     if (tmpV.z > 1 || x < -40 || x > W + 40 || y < 0 || y > H + 20) { el.style.opacity = 0; continue; }
     const w = el.offsetWidth || 40, h = el.offsetHeight || 20, rect = it.below ? { l: x - w / 2, r: x + w / 2, t: y - 2, b: y + h - 2 } : { l: x - w / 2, r: x + w / 2, t: y - h - 7, b: y };
-    const hit = rect.l < 4 || rect.r > W - 4 || rect.t < 4 || rect.b > H - 4 || placed.some(q => !(rect.r < q.l || rect.l > q.r || rect.b < q.t || rect.t > q.b));   // never show a chip cut by the frame
+    const hit = rect.l < 4 || rect.r > W - 4 || rect.t < topCut || rect.b > H - botCut || placed.some(q => !(rect.r < q.l || rect.l > q.r || rect.b < q.t || rect.t > q.b));   // never show a chip cut by the frame
     el.style.transform = it.below ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -2px)` : `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%) translateY(-7px)`;
     el.style.opacity = hit ? 0 : 1; if (!hit) placed.push(rect);
   }
@@ -1526,16 +1536,20 @@ function planBuild() {
   const edgeV = p2r(eDir), ang = uprightDeg(edgeV);
   // road name away from the arch so the two labels never touch
   const L = Math.hypot(e1.x - e0.x, e1.y - e0.y), aT = SITE.aT;
-  const rl = svgEl('text', { class: 'rlab' }, g); rl.textContent = 'RTPP-PRODDATUR ROAD';
-  const glt = svgEl('text', { class: 'glab' }, g); glt.textContent = 'ENTRANCE';
+  const rl = svgEl('text', { class: 'rlab' }, g); rl.textContent = 'RTPP-Proddatur Road';
+  const glt = svgEl('text', { class: 'glab' }, g); glt.textContent = 'Entrance';
   P2.lab = { e0, eDir, nOut, aT, L, ext, r0, r1, ang, rl, glt, dir: (aT + ext) > (L + ext - aT) ? -1 : 1 };
   void roadMid;
   // fixed sheet furniture
-  host.insertAdjacentHTML('beforeend', `<button type="button" class="fitbtn" id="fitBtn">Whole site</button>
-    <p class="plan-hint" id="planHint">Tap a plot · pinch to zoom</p>
-    <div class="sheetbar"><div class="legend"><span><i class="a"></i>Available</span><span><i class="s"></i>Sold</span><span id="lgH"><i class="h"></i>On hold</span></div>
-    <div class="nscale"><svg id="scaleSvg" width="96" height="22" aria-hidden="true"></svg>
-    <svg width="40" height="40" viewBox="0 0 40 40" aria-label="North arrow"><circle cx="20" cy="20" r="11.5" fill="none" stroke="var(--fg)" stroke-opacity=".35" stroke-width=".8"/><g id="p2north" transform="rotate(0 20 20)"><path d="M20 9 L24.5 27 L20 23.5 L15.5 27 Z" fill="var(--fg)"/><path d="M20 9 L20 23.5 L15.5 27 Z" fill="var(--bg)" stroke="var(--fg)" stroke-width=".8"/></g><text x="20" y="6" text-anchor="middle" dominant-baseline="central" font-family="Anek Latin" font-weight="700" font-size="8" fill="var(--fg)" id="p2n">N</text></svg></div></div>`);
+  host.insertAdjacentHTML('beforeend', `<div class="mapctl">
+      <button type="button" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+      <button type="button" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+      <button type="button" id="fitBtn" aria-label="Show the whole site" title="Whole site"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="p2n" role="img" aria-label="North arrow"><svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><g id="p2north" transform="rotate(0 20 20)"><path d="M20 6 L24 20 L16 20 Z" fill="#D9402F"/><path d="M20 34 L24 20 L16 20 Z" fill="#B9B9BF"/></g><text x="20" y="3" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-weight="700" font-size="0" fill="var(--fg)" id="p2n">N</text></svg></div>
+    <div class="sheetbar"><div class="nscale"><svg id="scaleSvg" width="96" height="20" aria-hidden="true"></svg></div><div class="legend"><span><i class="a"></i>Available</span><span><i class="s"></i>Sold</span><span id="lgH"><i class="h"></i>On hold</span></div></div>`);
+  const zoomBy = k => { const v = P2.vb, fw = P2.fit.w, nw = clamp(v.w * k, fw / 9, fw * 1.25), nh = nw * v.h / v.w, cx = v.x + v.w / 2, cy = v.y + v.h / 2; planAnimate({ x: cx - nw / 2, y: cy - nh / 2, w: nw, h: nh }, 300); };
+  $('#zIn').addEventListener('click', () => zoomBy(1 / 1.6)); $('#zOut').addEventListener('click', () => zoomBy(1.6));
   const nv = p2r({ x: 0, y: -1 }), nd = Math.atan2(nv.x, -nv.y) * 180 / Math.PI;
   $('#p2north').setAttribute('transform', `rotate(${nd.toFixed(1)} 20 20)`);
   const nr = 15.5, nx = 20 + Math.sin(nd * Math.PI / 180) * nr, ny = 20 - Math.cos(nd * Math.PI / 180) * nr;
@@ -1550,8 +1564,14 @@ function planBuild() {
   planPaint();
 }
 function planAspect() { const r = $('#plan').getBoundingClientRect(); return { w: r.width || 1, h: r.height || 1, r }; }
+// room the floating cards take over the plan: title card + switch on top, legend and sheet edge below
+function planPads() {
+  const r = $('#plan').getBoundingClientRect(), mb = $('#modebar').getBoundingClientRect();
+  const hint = 0, top = Math.max(20, mb.bottom - r.top + 14 + hint), bot = isDesk() ? 70 : 84;
+  return { top, bot };
+}
 function planFitBox() {
-  const { w, h } = planAspect(), b = P2.bounds, padX = 14, padTop = 54, padBot = 58;
+  const { w, h } = planAspect(), b = P2.bounds, padX = 16, { top: padTop, bot: padBot } = planPads();
   const kx = (b.x1 - b.x0) / Math.max(40, w - padX * 2), ky = (b.y1 - b.y0) / Math.max(40, h - padTop - padBot), k = Math.max(kx, ky);
   const vw = w * k, vh = h * k, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2 + (padBot - padTop) / 2 * k;
   return { x: cx - vw / 2, y: cy - vh / 2, w: vw, h: vh };
@@ -1562,16 +1582,17 @@ function planApply() {
   const { w } = planAspect(), mpp = v.w / w; let len = 5;
   for (const L of [5, 10, 20, 25, 50, 100, 200]) { if (L / mpp >= 50) { len = L; break; } len = L; }
   planLabels(mpp);
+  P2.svg.classList.toggle('far', 3.2 / mpp < 9);   // plot numbers only once they can be read
   const px = len / mpp, s = $('#scaleSvg'); if (!s) return;
-  const W2 = Math.ceil(px) + 6; s.setAttribute('width', W2);
-  s.innerHTML = `<rect x="3" y="12" width="${(px / 2).toFixed(1)}" height="4" fill="var(--fg)"/><rect x="${(3 + px / 2).toFixed(1)}" y="12" width="${(px / 2).toFixed(1)}" height="4" fill="none" stroke="var(--fg)" stroke-width="1"/>
-    <text x="3" y="8" font-family="Anek Latin" font-size="9" fill="var(--fg)">0</text><text x="${(3 + px).toFixed(1)}" y="8" font-family="Anek Latin" font-size="9" text-anchor="end" fill="var(--fg)">${len} m</text>`;
+  
+  s.innerHTML = `<path d="M3 11v5h${px.toFixed(1)}v-5" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M3 11v5h${px.toFixed(1)}v-5" fill="none" stroke="#3A3A3C" stroke-width="1.6"/>
+    <text x="${(3 + px + 6).toFixed(1)}" y="13.5" dominant-baseline="central" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-weight="600" font-size="11.5" fill="#3A3A3C" stroke="#fff" stroke-width="3" paint-order="stroke">${len} m</text>`; s.setAttribute('width', (Math.ceil(px) + 56).toString());
 }
 function planLabels(mpp) {
   const B = P2.lab; if (!B) return;
   const at = (t, d) => p2r({ x: B.e0.x + B.eDir.x * t + B.nOut.x * d, y: B.e0.y + B.eDir.y * t + B.nOut.y * d });
   const put = (el, t, d, fs) => { const q = at(t, d); el.setAttribute('x', q.x.toFixed(2)); el.setAttribute('y', q.y.toFixed(2)); el.setAttribute('font-size', fs.toFixed(2)); el.setAttribute('transform', `rotate(${B.ang.toFixed(2)} ${q.x.toFixed(2)} ${q.y.toFixed(2)})`); };
-  const band = B.r1 - B.r0, fsR = Math.max(3.1, 10 * mpp), fsG = Math.max(3.4, 11 * mpp);
+  const band = B.r1 - B.r0, fsR = Math.max(3.1, 12 * mpp), fsG = Math.max(3.4, 12.5 * mpp);
   const fits = fsR * 1.05 <= band, dR = fits ? (B.r0 + B.r1) / 2 : B.r1 + 1.5 + fsR * .62;
   put(B.rl, B.L / 2, dR, fsR);                                                         // road name: centred on the venue frontage
   put(B.glt, B.aT, (fits ? B.r1 : dR + fsR * .5) + 1.5 + fsG * .62, fsG);             // entrance: further out, never on top of the road name
@@ -1588,7 +1609,7 @@ function planFit(instant) { P2.fit = planFitBox(); if (instant || !P2.vb) { P2.v
 function planFocus(p, zoom) {
   if (!P2.built || !p) return;
   const { w, h, r } = planAspect(), v = P2.vb, c = p2r(p.c);
-  const pan = $('#panel').getBoundingClientRect(), visBot = isDesk() ? r.bottom - 56 : Math.min(r.bottom - 56, pan.top - 12), visTop = r.top + 50;
+  const pan = $('#panel').getBoundingClientRect(), pp = planPads(), visBot = isDesk() ? r.bottom - pp.bot : Math.min(r.bottom - pp.bot, pan.top - 12), visTop = r.top + pp.top;
   const vh = Math.max(80, visBot - visTop), cyPx = visTop - r.top + vh / 2;
   let nw = v.w; if (zoom) nw = Math.min(v.w, P2.fit.w / 2.4);
   const nh = nw * h / w;
@@ -1614,7 +1635,7 @@ function planInput(host) {
   };
   const hint = () => { if (!P2.touched) { P2.touched = true; const e = $('#planHint'); if (e) e.hidden = true; } };
   host.addEventListener('pointerdown', e => {
-    if (e.target.closest('button,.sheetbar')) return;
+    if (e.target.closest('button,.sheetbar,.mapctl,.p2n')) return;
     cancelAnimationFrame(P2.anim);
     host.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size === 1) { const t = e.target.closest('[data-no]'); downNo = t ? t.dataset.no : null; moved = 0; }
