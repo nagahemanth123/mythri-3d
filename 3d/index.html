@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=20261210t">
+<link rel="stylesheet" href="./style.css?v=20261210u">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
 <script type="importmap">
 { "imports": {
@@ -127,12 +127,12 @@
     <div class="qrow">
       <svg class="qi" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       <input id="q" type="search" inputmode="text" autocomplete="off" placeholder="Search plot number" aria-describedby="qmsg">
-      <button type="button" id="filtBtn" class="filt" aria-expanded="false" aria-controls="filters">Filters</button>
+      <button type="button" id="filtBtn" class="filt" aria-expanded="true" aria-controls="filters">Filters</button>
     </div>
     <p id="qmsg" class="qmsg" aria-live="polite"></p>
   </section>
 
-  <section id="filters" class="filters" hidden>
+  <section id="filters" class="filters">
     <fieldset><legend>Size</legend>
       <div class="opts" data-group="band">
         <button type="button" data-v="s">Under 5 cents <em data-n="s"></em></button>
@@ -229,6 +229,6 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=20261210t"></script>
+<script type="module" src="./app.js?v=20261210u"></script>
 </body>
 </html>

@@ -1441,7 +1441,11 @@ function initUI() {
   $('.rail').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
   $('#northUp').addEventListener('click', () => { northUp = !northUp; $('#northUp').setAttribute('aria-pressed', String(northUp)); setView('plan'); });
   $('#grab').addEventListener('click', () => { const p = $('#panel'); if (p.classList.contains('has-card')) { deselect(); return; } openSheet(!p.classList.contains('open')); });
-  $('#filtBtn').addEventListener('click', () => { const f = $('#filters'), on = f.hidden; f.hidden = !on; $('#filtBtn').setAttribute('aria-expanded', String(on)); if (on) openSheet(true); });
+  $('#filtBtn').addEventListener('click', () => {
+    const f = $('#filters'), p = $('#panel');
+    const on = (!isDesk() && !p.classList.contains('open')) ? true : f.hidden; // collapsed sheet: open it with filters showing
+    f.hidden = !on; $('#filtBtn').setAttribute('aria-expanded', String(on)); if (on) openSheet(true);
+  });
   $('#filters').addEventListener('click', e => {
     const b = e.target.closest('.opts button'); if (!b) return; const g = b.parentElement.dataset.group, set = S.filt[g], v = b.dataset.v;
     if (set.has(v)) set.delete(v); else set.add(v); b.setAttribute('aria-pressed', String(set.has(v))); applyFilters();
